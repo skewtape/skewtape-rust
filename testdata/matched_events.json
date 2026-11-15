@@ -1,0 +1,60 @@
+{
+  "data": [
+    {
+      "event_id": "st_evt_00412",
+      "question_canonical": "Samsung Lions vs KT Wiz: First Inning Run?",
+      "category": "Sports",
+      "resolves_at": "2026-11-03T10:00:16Z",
+      "resolution_source": null,
+      "confidence": 0.96,
+      "resolution_equal": true,
+      "rule_note": "Both settle Yes if either team scores in the first inning of the game scheduled for 3 Nov 2026.",
+      "reviewer_notes": null,
+      "reviewer": "auto:1",
+      "reviewed_at": "2026-11-02T03:12:44Z",
+      "status": "approved",
+      "method_version": "judge_v1/policy_1",
+      "schema_version": "1.2.0",
+      "updated_at": "2026-11-02T03:12:44Z",
+      "members": [
+        {
+          "venue": "kalshi",
+          "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
+          "side_yes_label": "Yes",
+          "side_no_label": "Yes",
+          "outcome_map": {
+            "yes": "yes",
+            "no": "no"
+          },
+          "pairwise_confidence": 0.96,
+          "resolution_equal_with": [
+            "polymarket:0x8b2e5f0c4d7a19e3b6f2c8a0d4e7b1f39c5a2d8e6b0f4c7a1d9e3b5f8c2a6d40"
+          ],
+          "status": "active",
+          "rule_variant_notes": null,
+          "blocked": false,
+          "block_reason_code": null
+        },
+        {
+          "venue": "polymarket",
+          "market_id": "0x8b2e5f0c4d7a19e3b6f2c8a0d4e7b1f39c5a2d8e6b0f4c7a1d9e3b5f8c2a6d40",
+          "side_yes_label": "1",
+          "side_no_label": "2",
+          "outcome_map": {
+            "1": "yes",
+            "2": "no"
+          },
+          "pairwise_confidence": 0.96,
+          "resolution_equal_with": [
+            "kalshi:KXKBORFI-26NOV030430SAMKTW-Y"
+          ],
+          "status": "active",
+          "rule_variant_notes": null,
+          "blocked": false,
+          "block_reason_code": null
+        }
+      ]
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "created_at": "2026-11-03T10:06:17.403377Z",
+      "event_type": "resolved",
+      "is_current": true,
+      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
+      "outcome": "yes",
+      "resolved_at": "2026-11-03T10:06:17.298554Z",
+      "schema_version": "1.2.0",
+      "seq": 1,
+      "source_kind": "venue_api",
+      "source_ref": "KXKBORFI-26NOV030430SAMKTW-Y",
+      "source_text": "If either team scores a run in the first inning of the Samsung Lions vs KT Wiz professional Korea KBO baseball game originally scheduled for Nov 3, 2026 at 4:30 AM EST, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+      "venue": "kalshi"
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "forbidden_plan",
+    "message": "This requires the builder plan.",
+    "docs_url": "https://docs.skewtape.com/errors#forbidden_plan",
+    "request_id": "kq3ZcW7nB0pXv5RtLm9YhJ2sDf8GaQ1e",
+    "plan": "builder",
+    "resets_at": null,
+    "upgrade_url": null,
+    "block_reason_code": null
+  }
+}

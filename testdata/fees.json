@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "category": "crypto",
+      "effective_from": "2026-10-28T00:00:00Z",
+      "effective_to": null,
+      "formula": "quadratic",
+      "maker_rebate_params": {
+        "rebate_share_micros": 200000
+      },
+      "min_fee_micros": null,
+      "rounding": "down",
+      "schema_version": "1.0.0",
+      "source_url": "https://docs.polymarket.com/trading/fees",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 10
+      },
+      "venue": "polymarket"
+    }
+  ],
+  "next_cursor": null
+}

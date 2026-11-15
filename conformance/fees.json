@@ -1,0 +1,642 @@
+{
+  "generated_by": "internal/fees.GenerateConformance",
+  "vectors": [
+    {
+      "name": "quadratic_down_5_shares_at_0.002_rate_0.03",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "want_fee_raw": 290
+    },
+    {
+      "name": "quadratic_none_exact_integer",
+      "formula": "quadratic",
+      "rounding": "none",
+      "taker_params": {
+        "rate_micros": 70000
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1750000
+    },
+    {
+      "name": "quadratic_up_step10_with_remainder",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "want_fee_raw": 300
+    },
+    {
+      "name": "quadratic_up_step10000_half",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 20001,
+        "round_step_micros": 10000
+      },
+      "decimals": 6,
+      "size_raw": 2000000,
+      "notional_raw": 1000000,
+      "want_fee_raw": 20000
+    },
+    {
+      "name": "quadratic_up_step1_fraction",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 6,
+      "size_raw": 3,
+      "notional_raw": 1,
+      "want_fee_raw": 1
+    },
+    {
+      "name": "quadratic_nearest_step10_with_remainder",
+      "formula": "quadratic",
+      "rounding": "nearest",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "want_fee_raw": 300
+    },
+    {
+      "name": "quadratic_nearest_step1_exact",
+      "formula": "quadratic",
+      "rounding": "nearest",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1750000
+    },
+    {
+      "name": "quadratic_nearest_step10_exact_half",
+      "formula": "flat_bps",
+      "rounding": "nearest",
+      "taker_params": {
+        "bps": 10005,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 10000,
+      "want_fee_raw": 10010
+    },
+    {
+      "name": "quadratic_down_step10_no_remainder",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1750000
+    },
+    {
+      "name": "quadratic_rate_zero",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 0,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 500000,
+      "want_fee_raw": 0
+    },
+    {
+      "name": "complement_down",
+      "formula": "complement",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 50000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 400000,
+      "want_fee_raw": 30000
+    },
+    {
+      "name": "flat_bps_none",
+      "formula": "flat_bps",
+      "rounding": "none",
+      "taker_params": {
+        "bps": 50
+      },
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 200000,
+      "want_fee_raw": 1000
+    },
+    {
+      "name": "zero",
+      "formula": "zero",
+      "rounding": "none",
+      "taker_params": {},
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 500000,
+      "want_fee_raw": 0
+    },
+    {
+      "name": "minimum_unchanged_when_above_floor",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "min_fee_micros": 5,
+      "decimals": 6,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "want_fee_raw": 290
+    },
+    {
+      "name": "minimum_raises_tiny_fee",
+      "formula": "flat_bps",
+      "rounding": "none",
+      "taker_params": {
+        "bps": 1
+      },
+      "min_fee_micros": 5,
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 10000,
+      "want_fee_raw": 5
+    },
+    {
+      "name": "minimum_skipped_when_rounded_zero",
+      "formula": "zero",
+      "rounding": "none",
+      "taker_params": {},
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 500000,
+      "want_fee_raw": 0
+    },
+    {
+      "name": "quadratic_minimum_raises_to_quarter",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 10000000,
+      "notional_raw": 5000000,
+      "want_fee_raw": 250000
+    },
+    {
+      "name": "quadratic_minimum_unchanged_above_quarter",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1000000
+    },
+    {
+      "name": "quadratic_crypto_100_shares_at_0.50",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1750000
+    },
+    {
+      "name": "kalshi_fee_rounding_1_at_0.055",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 100000000,
+      "notional_raw": 5500000,
+      "want_fee_raw": 363900
+    },
+    {
+      "name": "kalshi_fee_rounding_1_at_0.055_as_6dp",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 55000,
+      "want_fee_raw": 3639
+    },
+    {
+      "name": "kalshi_schedule_100_at_0.50",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 10000000000,
+      "notional_raw": 5000000000,
+      "want_fee_raw": 175000000
+    },
+    {
+      "name": "kalshi_schedule_100_at_0.01_trade_fee",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 10000000000,
+      "notional_raw": 100000000,
+      "want_fee_raw": 6930000
+    },
+    {
+      "name": "kalshi_fractional_42_67_at_0.50",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 4267000000,
+      "notional_raw": 2133500000,
+      "want_fee_raw": 74672500
+    },
+    {
+      "name": "kalshi_maker_fee_100_at_0.50",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "maker_rebate_params": {
+        "maker_fee_rate_micros": 17500
+      },
+      "decimals": 8,
+      "size_raw": 10000000000,
+      "notional_raw": 5000000000,
+      "want_fee_raw": 43750000,
+      "leg": "maker"
+    },
+    {
+      "name": "kalshi_combo_maker_100_at_0.50",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "maker_rebate_params": {
+        "maker_fee_rate_micros": 35000
+      },
+      "decimals": 8,
+      "size_raw": 10000000000,
+      "notional_raw": 5000000000,
+      "want_fee_raw": 87500000,
+      "leg": "maker"
+    },
+    {
+      "name": "kalshi_multiplier_0_5_100_at_0.50",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 35000,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 10000000000,
+      "notional_raw": 5000000000,
+      "want_fee_raw": 87500000
+    },
+    {
+      "name": "kalshi_multiplier_0",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 0,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 10000000000,
+      "notional_raw": 5000000000,
+      "want_fee_raw": 0
+    },
+    {
+      "name": "kalshi_step_1_micro_is_100_raw",
+      "formula": "quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 1
+      },
+      "decimals": 8,
+      "size_raw": 300000000,
+      "notional_raw": 100000000,
+      "want_fee_raw": 4666700
+    }
+  ],
+  "real_fills": [
+    {
+      "name": "v2_bz_70000_0",
+      "tx_hash": "0x2f79230cf8d1b068032d02124fa0fbef5f359d91fc23d3ec9011078146eda7fc",
+      "log_index": 92,
+      "block_number": 96724490,
+      "size_raw": 5072464,
+      "notional_raw": 3500000,
+      "fee_raw": 75950,
+      "builder_zero": true,
+      "rate_micros": 70000,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 75950
+    },
+    {
+      "name": "v2_bz_50000_1",
+      "tx_hash": "0xc4a1f47b9739cfa31a33228584797c9993be5814cafea9083b6d3539bcf2b13c",
+      "log_index": 132,
+      "block_number": 96724490,
+      "size_raw": 90000000,
+      "notional_raw": 9000000,
+      "fee_raw": 405000,
+      "builder_zero": true,
+      "rate_micros": 50000,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 50000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 405000
+    },
+    {
+      "name": "v2_bz_50000_2",
+      "tx_hash": "0xb46ff3d1abe6dccd416be5eea2a27206adb5f5ee486872ab1a967517750d5731",
+      "log_index": 213,
+      "block_number": 96724490,
+      "size_raw": 30130000,
+      "notional_raw": 11891350,
+      "fee_raw": 359910,
+      "builder_zero": true,
+      "rate_micros": 50000,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 50000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 359910
+    },
+    {
+      "name": "v2_bz_70000_3",
+      "tx_hash": "0xf4391fec4314480693df08d640fda559a74785a58bf17cd93187739f62f8d349",
+      "log_index": 221,
+      "block_number": 96724490,
+      "size_raw": 1690000,
+      "notional_raw": 523900,
+      "fee_raw": 25300,
+      "builder_zero": true,
+      "rate_micros": 70000,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 70000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 25300
+    },
+    {
+      "name": "v2_bz_30000_4",
+      "tx_hash": "0xe75ccd3fbb7aff27a825915e7da4e4c8a8f60d0b1c1b13bc1cba29f07789e937",
+      "log_index": 494,
+      "block_number": 96724490,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "fee_raw": 290,
+      "builder_zero": true,
+      "rate_micros": 30000,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 290
+    },
+    {
+      "name": "v2_bz_30000_5",
+      "tx_hash": "0x8a698e35c7489cd1a3ccc8025fc59285c418f15bec3638e74fa0a4a75d97e7d7",
+      "log_index": 974,
+      "block_number": 96724490,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "fee_raw": 290,
+      "builder_zero": true,
+      "rate_micros": 30000,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 290
+    },
+    {
+      "name": "v2_bz_40000_6",
+      "tx_hash": "0x5dea21e6679139c41ab94a3cd844c06e6809892e57b1c3b25e35cfe955607fc7",
+      "log_index": 412,
+      "block_number": 96724491,
+      "size_raw": 7570000,
+      "notional_raw": 242240,
+      "fee_raw": 9370,
+      "builder_zero": true,
+      "rate_micros": 40000,
+      "ts": "2026-11-04T11:36:33Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 9370
+    },
+    {
+      "name": "v2_bz_30000_7",
+      "tx_hash": "0xa4a832e9469fdbaa1d15c8fb204155bc7e55198e1ae3ba7fffb3c38aa2ca4173",
+      "log_index": 671,
+      "block_number": 96724491,
+      "size_raw": 5000000,
+      "notional_raw": 10000,
+      "fee_raw": 290,
+      "builder_zero": true,
+      "rate_micros": 30000,
+      "ts": "2026-11-04T11:36:33Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 30000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 290
+    },
+    {
+      "name": "v2_bz_40000_8",
+      "tx_hash": "0x238e8aa5d7e31295bb9d5e746008f67f8bd6ba166946b51cb9c3c00d83ee819a",
+      "log_index": 917,
+      "block_number": 96724491,
+      "size_raw": 15000000,
+      "notional_raw": 13800000,
+      "fee_raw": 44160,
+      "builder_zero": true,
+      "rate_micros": 40000,
+      "ts": "2026-11-04T11:36:33Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 44160
+    },
+    {
+      "name": "v2_bz_0_9",
+      "tx_hash": "0xd37b8073caf275e832a5cc63ff4c968e818f8a01f32b6964dd387a47aae2fbcc",
+      "log_index": 936,
+      "block_number": 96724493,
+      "size_raw": 252974730,
+      "notional_raw": 140000000,
+      "fee_raw": 0,
+      "builder_zero": true,
+      "rate_micros": 0,
+      "ts": "2026-11-04T11:36:36Z",
+      "formula": "zero",
+      "rounding": "none",
+      "taker_params": {},
+      "decimals": 6,
+      "want_fee_raw": 0
+    },
+    {
+      "name": "v2_bz_0_10",
+      "tx_hash": "0xc20f8decd0247215603d769287af277cf5ca4fff179a892ecb416d05170b0f69",
+      "log_index": 530,
+      "block_number": 96724497,
+      "size_raw": 28750000,
+      "notional_raw": 8050000,
+      "fee_raw": 0,
+      "builder_zero": true,
+      "rate_micros": 0,
+      "ts": "2026-11-04T11:36:42Z",
+      "formula": "zero",
+      "rounding": "none",
+      "taker_params": {},
+      "decimals": 6,
+      "want_fee_raw": 0
+    },
+    {
+      "name": "v2_bz_disagree_11",
+      "tx_hash": "0x3de80aac1046bfe2126123f8f9b71994748af54a3479e0c55d81a0105c68e1d1",
+      "log_index": 1041,
+      "block_number": 96724788,
+      "size_raw": 7000000,
+      "notional_raw": 5200000,
+      "fee_raw": 93590,
+      "builder_zero": true,
+      "rate_micros": null,
+      "ts": "2026-11-04T11:43:58Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 0,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 93590
+    },
+    {
+      "name": "v2_builder_disagree_12",
+      "tx_hash": "0xa79ffe54ef80eed11d6f3397de308d8739799ac05f2f30aa31b35a85886a52f5",
+      "log_index": 112,
+      "block_number": 96724490,
+      "size_raw": 7815790,
+      "notional_raw": 2970000,
+      "fee_raw": 158580,
+      "builder_zero": false,
+      "rate_micros": null,
+      "ts": "2026-11-04T11:36:31Z",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 0,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "want_fee_raw": 158580
+    }
+  ]
+}

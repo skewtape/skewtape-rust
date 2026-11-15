@@ -1,0 +1,76 @@
+{
+  "event_id": "st_evt_00412",
+  "question_canonical": "Samsung Lions vs KT Wiz: First Inning Run?",
+  "resolution_equal": true,
+  "rule_note": "Both settle Yes if either team scores in the first inning of the game scheduled for 3 Nov 2026.",
+  "as_of": "2026-11-14T15:00:00Z",
+  "members": [
+    {
+      "venue": "kalshi",
+      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
+      "side_yes_label": "Yes",
+      "side_no_label": "Yes",
+      "outcome_map": {
+        "yes": "yes",
+        "no": "no"
+      },
+      "tokens": [
+        {
+          "label": "Yes",
+          "token_id": "yes"
+        },
+        {
+          "label": "Yes",
+          "token_id": "no"
+        }
+      ],
+      "fee_category": "quadratic:1",
+      "fee_status": "ok",
+      "fee": {
+        "venue": "kalshi",
+        "category": "quadratic:1",
+        "effective_from": "2026-07-07T00:00:00Z",
+        "effective_to": null,
+        "formula": "quadratic",
+        "taker_params": {
+          "rate_micros": 70000,
+          "round_step_micros": 1
+        },
+        "maker_rebate_params": {},
+        "min_fee_micros": null,
+        "rounding": "up",
+        "source_url": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "schema_version": "1.0.0"
+      },
+      "fee_per": "level",
+      "blocked": false,
+      "block_reason_code": null
+    },
+    {
+      "venue": "polymarket",
+      "market_id": "0x8b2e5f0c4d7a19e3b6f2c8a0d4e7b1f39c5a2d8e6b0f4c7a1d9e3b5f8c2a6d40",
+      "side_yes_label": "1",
+      "side_no_label": "2",
+      "outcome_map": {
+        "1": "yes",
+        "2": "no"
+      },
+      "tokens": [
+        {
+          "label": "1",
+          "token_id": "48331043336612883890938759509493159234755048973500640148014422747788308965732"
+        },
+        {
+          "label": "2",
+          "token_id": "10518405693278961251034972519364829176318490276451805943786240137591265284073"
+        }
+      ],
+      "fee_category": null,
+      "fee_status": "masked",
+      "fee": null,
+      "fee_per": "order",
+      "blocked": true,
+      "block_reason_code": "licence_undecided"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "block_reason_code": null,
+      "blocked": false,
+      "category": "Sports",
+      "close_at": "2026-11-03T10:00:16Z",
+      "fee_category": "quadratic:1",
+      "first_trade_at": "2026-11-01T09:14:52Z",
+      "last_trade_at": "2026-11-03T09:58:41Z",
+      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
+      "open_at": "2026-11-01T09:11:00Z",
+      "outcomes": [
+        {
+          "label": "Yes",
+          "token_id": "yes"
+        },
+        {
+          "label": "Yes",
+          "token_id": "no"
+        }
+      ],
+      "quality_flags": [],
+      "question": "Samsung Lions vs KT Wiz: First Inning Run?",
+      "rules_hash": "ed2d48f5d923eb398397163541b39374ee483fa8109964a99d80aff8643e0758",
+      "rules_text": "If either team scores a run in the first inning of the Samsung Lions vs KT Wiz professional Korea KBO baseball game originally scheduled for Nov 3, 2026 at 4:30 AM EST, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+      "schema_version": "1.3.0",
+      "slug": null,
+      "source_kind": "venue_api",
+      "status": "resolved",
+      "updated_at": "2026-11-03T10:06:17.403377Z",
+      "venue": "kalshi",
+      "venue_event_id": null
+    },
+    {
+      "block_reason_code": "licence_undecided",
+      "blocked": true,
+      "category": null,
+      "close_at": null,
+      "fee_category": null,
+      "first_trade_at": "2026-11-01T16:02:09Z",
+      "last_trade_at": "2026-11-03T09:57:13Z",
+      "market_id": "0x8b2e5f0c4d7a19e3b6f2c8a0d4e7b1f39c5a2d8e6b0f4c7a1d9e3b5f8c2a6d40",
+      "open_at": "2026-11-01T15:58:41Z",
+      "outcomes": [
+        {
+          "label": "1",
+          "token_id": "48331043336612883890938759509493159234755048973500640148014422747788308965732"
+        },
+        {
+          "label": "2",
+          "token_id": "10518405693278961251034972519364829176318490276451805943786240137591265284073"
+        }
+      ],
+      "quality_flags": [],
+      "question": null,
+      "rules_hash": null,
+      "rules_text": null,
+      "schema_version": "1.3.0",
+      "slug": null,
+      "source_kind": "chain",
+      "status": "resolved",
+      "updated_at": "2026-11-03T12:41:03Z",
+      "venue": "polymarket",
+      "venue_event_id": null
+    }
+  ],
+  "next_cursor": null
+}

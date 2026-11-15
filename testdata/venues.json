@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "key": "polymarket",
+      "beta": false,
+      "flags": [],
+      "rights": [
+        {
+          "kind": "markets",
+          "rights": "raw",
+          "history_from": null
+        },
+        {
+          "kind": "trades",
+          "rights": "raw",
+          "history_from": null
+        },
+        {
+          "kind": "resolutions",
+          "rights": "raw",
+          "history_from": null
+        }
+      ],
+      "coverage": {
+        "closed_markets": 41230,
+        "with_final_resolution": 41102,
+        "coverage_percent": 99.69,
+        "computed_at": "2026-11-13T06:00:00Z"
+      }
+    }
+  ],
+  "geoblock_policy": "embedded"
+}

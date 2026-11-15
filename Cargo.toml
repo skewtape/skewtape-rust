@@ -1,0 +1,32 @@
+[package]
+name = "skewtape"
+version = "0.1.2"
+edition = "2021"
+rust-version = "1.88"
+description = "Client for the Skewtape API: prediction market data across venues. Generated from the OpenAPI spec; beta."
+readme = "README.md"
+keywords = ["skewtape", "prediction-markets", "api", "client"]
+categories = ["api-bindings"]
+# The repository is skewtape/skewtape-rust (Olivier created it on 14 Nov 2026,
+# private for now); release-sdks.yml mirrors this crate there and tags it.
+# MIT (Olivier, 15 Nov 2026): LICENSE beside this file, mirrored with the
+# crate. TODO(decision): the crate's name on crates.io; publish stays false
+# until Olivier sets it, and until then the crate is used from the
+# repository by git.
+license = "MIT"
+repository = "https://github.com/skewtape/skewtape-rust"
+publish = false
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["serde", "std", "clock"] }
+progenitor-client = "=0.15.1"
+regress = "0.12"
+reqwest = { version = "0.13", features = ["json", "query", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["time"] }
+
+[dev-dependencies]
+http = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+wiremock = "0.6"
