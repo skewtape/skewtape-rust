@@ -1,6 +1,6 @@
 [package]
 name = "skewtape"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2021"
 rust-version = "1.88"
 description = "Client for the Skewtape API: prediction market data across venues. Generated from the OpenAPI spec; beta."
@@ -24,9 +24,22 @@ regress = "0.12"
 reqwest = { version = "0.13", features = ["json", "query", "stream"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["time"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+# sk.stream, the live feed (src/stream.rs): a WebSocket over the TLS the REST
+# client uses, rustls with the platform's verifier and aws-lc-rs, so the two
+# trust the same certificates.
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+# The upgrade is written by src/stream.rs (tungstenite logs its own whole,
+# the key included), so no "connect"; the wss stream is the SDK's own over
+# tokio-rustls, so no TLS feature.
+tokio-rustls = { version = "0.26", default-features = false }
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
 
 [dev-dependencies]
 http = "1"
+log = { version = "0.4", features = ["std"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
 wiremock = "0.6"

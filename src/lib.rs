@@ -27,8 +27,13 @@ use std::{fmt, future::Future, time::Duration};
 #[allow(clippy::all, missing_docs, unused_imports, unused_mut, dead_code)]
 pub mod generated;
 
+pub mod stream;
+
 pub use generated::types;
 pub use progenitor_client::{Error, ResponseValue};
+pub use stream::{
+    FeedMessage, MarketRef, Stream, StreamCloser, StreamError, StreamErrorKind, StreamOptions,
+};
 
 /// The API's production host.
 pub const DEFAULT_BASE_URL: &str = "https://api.skewtape.com";
@@ -138,20 +143,27 @@ impl ClientBuilder {
             http = http.timeout(t);
         }
         let http = http.build().map_err(ConfigError::Http)?;
+        let base_url = self.base_url.trim_end_matches('/').to_string();
         Ok(Client {
-            api: generated::Client::new_with_client(self.base_url.trim_end_matches('/'), http),
+            api: generated::Client::new_with_client(&base_url, http),
             max_retries: self.max_retries,
             max_retry_wait: self.max_retry_wait,
+            base_url,
+            api_key: stream::ApiKey(key),
         })
     }
 }
 
-/// The client: the generated calls, with the key, the User-Agent and retries.
+/// The client: the generated calls, with the key, the User-Agent and
+/// retries, and the live feed ([`Client::stream`]).
 #[derive(Debug, Clone)]
 pub struct Client {
     api: generated::Client,
     max_retries: u32,
     max_retry_wait: Duration,
+    base_url: String,
+    // Redacted by its Debug.
+    api_key: stream::ApiKey,
 }
 
 impl Client {
@@ -174,6 +186,21 @@ impl Client {
     /// The generated client, for a call made once, with no retry.
     pub fn api(&self) -> &generated::Client {
         &self.api
+    }
+
+    /// The live feed: a subscription that reconnects by itself, resumes
+    /// without a gap and drops a trade it handed over already (see
+    /// [`stream`]). It connects on the first [`Stream::next`]; an option it
+    /// cannot run with (no topic, a base URL that is not http or https) is
+    /// an error here.
+    pub fn stream(&self, options: StreamOptions) -> Result<Stream, StreamError> {
+        Stream::new(
+            stream::feed_url(&self.base_url)?,
+            self.api_key.clone(),
+            format!("skewtape-rust/{VERSION}"),
+            options,
+            stream::Hooks::default(),
+        )
     }
 
     /// Makes the call `call` builds, retrying it when the API answers 429

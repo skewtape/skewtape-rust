@@ -38,7 +38,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 **What each request gets** is decided by Skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
 
-**The live feed** is a WebSocket at `wss://api.skewtape.com/v1/feed`, not one of the client's calls: open it with a WebSocket library and send your key in the `X-API-Key` header of the upgrade request. See [Live feed](https://docs.skewtape.com/feed).
+**The live feed.** `sk.stream` subscribes to the [live feed](https://docs.skewtape.com/feed) and keeps it going:
+
+```rust
+let mut st = sk.stream(skewtape::StreamOptions {
+    topics: vec!["trades".into()],
+    venues: vec!["kalshi".into()],
+    ..Default::default()
+})?;
+while let Some(msg) = st.next().await {
+    let msg = msg?; // a StreamError ends the stream: msg.kind() says what to fix
+    if msg.op == "event" && msg.kind.as_deref() == Some("trade") {
+        println!("{} {}", msg.seq.unwrap_or_default(), msg.payload);
+    }
+}
+```
+
+It resumes from the last seq it handed you after every reconnect, so you get no gap and no duplicate. It waits 1 s, doubling to 30 s with jitter, after a failed connection, and pings every heartbeat. It drops a trade it gave you already, by `(venue, tx_hash, log_index)`, and in a `trades_batch` the fills it gave you already; a `trade_withdrawn` is handed over and its trade forgotten. It hands you `event`, `snapshot`, `resync` and the errors that leave the connection running; it ends with a `StreamError` on what reconnecting cannot fix, a bad key or a plan without the feed for example. Keep `st.resume_from()` to go on later with `StreamOptions { resume_from, .. }`. `st.next()` is cancel safe: under a timeout or in a `select!`, a call dropped early loses no message, and a connection being opened or a wait it was in goes on at the next call, so short calls still connect, back off and give up as one long call would. `st.closer()` ends it from another task. It runs on tokio, with the TLS the REST client uses, and the key never appears in a log, a `Debug` or an error.
 
 ## Versions
 
