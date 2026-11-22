@@ -29,5 +29,16 @@
       }
     }
   ],
+  "planned": [
+    {
+      "slug": "cme_events",
+      "display_name": "CME event contracts",
+      "kind": "regulated-us",
+      "country_or_chain": "US",
+      "regulator": "CFTC",
+      "public_description": "Event contracts listed on CME Group.",
+      "homepage_url": "https://www.cmegroup.com/markets/prediction-markets/"
+    }
+  ],
   "geoblock_policy": "embedded"
 }

@@ -4,6 +4,7 @@
       "block_number": 87998415,
       "block_reason_code": null,
       "blocked": false,
+      "chain_id": 137,
       "contract_version": "v2",
       "decimals": 6,
       "fee_raw": 0,

@@ -7,13 +7,13 @@
   "confidence": 0.96,
   "resolution_equal": true,
   "rule_note": "Both settle Yes if either team scores in the first inning of the game scheduled for 3 Nov 2026.",
-  "reviewer_notes": null,
   "reviewer": "auto:1",
   "reviewed_at": "2026-11-02T03:12:44Z",
   "status": "approved",
   "method_version": "judge_v1/policy_1",
   "schema_version": "1.2.0",
   "updated_at": "2026-11-02T03:12:44Z",
+  "published_at": null,
   "members": [
     {
       "venue": "kalshi",

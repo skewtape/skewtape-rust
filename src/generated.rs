@@ -6,6 +6,479 @@ use progenitor_client::{encode_path, ClientHooks, OperationInfo, RequestBuilderE
 /// Types used as operation parameters and responses.
 #[allow(clippy::all)]
 pub mod types {
+    /**The data policy in force. A rule's countries are "*" for every
+country, or ISO 3166-1 alpha-2 codes. For a venue and a feature,
+the rule for the request's country applies first, then the "*" rule,
+then default. A venue with no rule is served whole.
+*/
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct Availability {
+        ///The UTC date the answer is for (YYYY-MM-DD).
+        pub as_of: AvailabilityAsOf,
+        ///The effect where no rule applies.
+        pub default: AvailabilityDefault,
+        pub features: ::std::vec::Vec<AvailabilityFeature>,
+        ///The policy's name. embedded is production's, open staging's (no rule).
+        pub policy: ::std::string::String,
+        ///The sha256 of the policy document, so two answers from one document compare equal.
+        pub policy_sha256: AvailabilityPolicySha256,
+        ///The rules that change what a request gets. Empty when every live venue is served whole.
+        pub rules: ::std::vec::Vec<AvailabilityRule>,
+        ///The live venues, by slug, with the names the pages write.
+        pub venues: ::std::vec::Vec<AvailabilityVenue>,
+        ///Build version (git SHA in deployed images, "dev" locally).
+        pub version: ::std::string::String,
+    }
+    impl Availability {
+        pub fn builder() -> builder::Availability {
+            Default::default()
+        }
+    }
+    ///The UTC date the answer is for (YYYY-MM-DD).
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AvailabilityAsOf(::std::string::String);
+    impl ::std::ops::Deref for AvailabilityAsOf {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AvailabilityAsOf> for ::std::string::String {
+        fn from(value: AvailabilityAsOf) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityAsOf {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^[0-9]{4}-[0-9]{2}-[0-9]{2}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\"".into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityAsOf {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AvailabilityAsOf {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityAsOf {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///The effect where no rule applies.
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum AvailabilityDefault {
+        #[serde(rename = "allow")]
+        Allow,
+    }
+    impl ::std::fmt::Display for AvailabilityDefault {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Allow => f.write_str("allow"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityDefault {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "allow" => Ok(Self::Allow),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityDefault {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AvailabilityDefault {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum AvailabilityFeature {
+        #[serde(rename = "read_data")]
+        ReadData,
+        #[serde(rename = "live_data")]
+        LiveData,
+        #[serde(rename = "download_bundle")]
+        DownloadBundle,
+    }
+    impl ::std::fmt::Display for AvailabilityFeature {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::ReadData => f.write_str("read_data"),
+                Self::LiveData => f.write_str("live_data"),
+                Self::DownloadBundle => f.write_str("download_bundle"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityFeature {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "read_data" => Ok(Self::ReadData),
+                "live_data" => Ok(Self::LiveData),
+                "download_bundle" => Ok(Self::DownloadBundle),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityFeature {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AvailabilityFeature {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///The sha256 of the policy document, so two answers from one document compare equal.
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AvailabilityPolicySha256(::std::string::String);
+    impl ::std::ops::Deref for AvailabilityPolicySha256 {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AvailabilityPolicySha256> for ::std::string::String {
+        fn from(value: AvailabilityPolicySha256) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityPolicySha256 {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^[0-9a-f]{64}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[0-9a-f]{64}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityPolicySha256 {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AvailabilityPolicySha256 {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityPolicySha256 {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`AvailabilityRule`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct AvailabilityRule {
+        ///"*" for every country, else the upper-case ISO 3166-1 alpha-2 codes the rule applies to.
+        pub countries: AvailabilityRuleCountries,
+        ///block leaves the venue's data out; mask nulls mask_fields; allow, on a country rule, serves what the "*" rule would not.
+        pub effect: AvailabilityRuleEffect,
+        pub feature: AvailabilityFeature,
+        ///The fields that are null, on a mask.
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub mask_fields: ::std::vec::Vec<::std::string::String>,
+        ///Why, on a block or mask (licence_undecided, licence_derived_only or geo_policy); absent on an allow.
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub reason_code: ::std::option::Option<::std::string::String>,
+        pub venue: ::std::string::String,
+    }
+    impl AvailabilityRule {
+        pub fn builder() -> builder::AvailabilityRule {
+            Default::default()
+        }
+    }
+    ///"*" for every country, else the upper-case ISO 3166-1 alpha-2 codes the rule applies to.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(untagged)]
+    pub enum AvailabilityRuleCountries {
+        String(AvailabilityRuleCountriesString),
+        Array(::std::vec::Vec<AvailabilityRuleCountriesArrayItem>),
+    }
+    impl ::std::convert::From<AvailabilityRuleCountriesString>
+    for AvailabilityRuleCountries {
+        fn from(value: AvailabilityRuleCountriesString) -> Self {
+            Self::String(value)
+        }
+    }
+    impl ::std::convert::From<::std::vec::Vec<AvailabilityRuleCountriesArrayItem>>
+    for AvailabilityRuleCountries {
+        fn from(value: ::std::vec::Vec<AvailabilityRuleCountriesArrayItem>) -> Self {
+            Self::Array(value)
+        }
+    }
+    ///`AvailabilityRuleCountriesArrayItem`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AvailabilityRuleCountriesArrayItem(::std::string::String);
+    impl ::std::ops::Deref for AvailabilityRuleCountriesArrayItem {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AvailabilityRuleCountriesArrayItem>
+    for ::std::string::String {
+        fn from(value: AvailabilityRuleCountriesArrayItem) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityRuleCountriesArrayItem {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^[A-Z]{2}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[A-Z]{2}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityRuleCountriesArrayItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for AvailabilityRuleCountriesArrayItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityRuleCountriesArrayItem {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`AvailabilityRuleCountriesString`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum AvailabilityRuleCountriesString {
+        #[serde(rename = "*")]
+        X,
+    }
+    impl ::std::fmt::Display for AvailabilityRuleCountriesString {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::X => f.write_str("*"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityRuleCountriesString {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "*" => Ok(Self::X),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityRuleCountriesString {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for AvailabilityRuleCountriesString {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///block leaves the venue's data out; mask nulls mask_fields; allow, on a country rule, serves what the "*" rule would not.
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum AvailabilityRuleEffect {
+        #[serde(rename = "allow")]
+        Allow,
+        #[serde(rename = "block")]
+        Block,
+        #[serde(rename = "mask")]
+        Mask,
+    }
+    impl ::std::fmt::Display for AvailabilityRuleEffect {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Allow => f.write_str("allow"),
+                Self::Block => f.write_str("block"),
+                Self::Mask => f.write_str("mask"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for AvailabilityRuleEffect {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "allow" => Ok(Self::Allow),
+                "block" => Ok(Self::Block),
+                "mask" => Ok(Self::Mask),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AvailabilityRuleEffect {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AvailabilityRuleEffect {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///`AvailabilityVenue`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct AvailabilityVenue {
+        pub display_name: ::std::string::String,
+        ///The venue key the other routes take.
+        pub slug: ::std::string::String,
+    }
+    impl AvailabilityVenue {
+        pub fn builder() -> builder::AvailabilityVenue {
+            Default::default()
+        }
+    }
     ///`Bundle`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct Bundle {
@@ -618,6 +1091,9 @@ geo_policy. Null when blocked is false.
 this request. Those fields are null and block_reason_code says why.
 */
         pub blocked: bool,
+        ///The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1 Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea; block_number is that chain's. Null when the venue has no chain. Rows written before 1.4.0 read as their venue's chain.
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub chain_id: ::std::option::Option<i64>,
         ///Venue contract version such as v1, v2 or v3; for polymarket the V1 exchanges, the CTF V2 exchanges and ExchangeV3.
         pub contract_version: ::std::string::String,
         ///Scale of the raw size and notional columns.
@@ -1076,6 +1552,488 @@ data policy rule can withhold it later, with blocked true.
             ListFillsLeg::Maker
         }
     }
+    ///`ListMarketsCategoryItem`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListMarketsCategoryItem(::std::string::String);
+    impl ::std::ops::Deref for ListMarketsCategoryItem {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListMarketsCategoryItem> for ::std::string::String {
+        fn from(value: ListMarketsCategoryItem) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ListMarketsCategoryItem {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMarketsCategoryItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMarketsCategoryItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMarketsCategoryItem {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ListMarketsOrder`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListMarketsOrder {
+        #[serde(rename = "asc")]
+        Asc,
+        #[serde(rename = "desc")]
+        Desc,
+    }
+    impl ::std::fmt::Display for ListMarketsOrder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Asc => f.write_str("asc"),
+                Self::Desc => f.write_str("desc"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListMarketsOrder {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "asc" => Ok(Self::Asc),
+                "desc" => Ok(Self::Desc),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMarketsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMarketsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListMarketsOrder {
+        fn default() -> Self {
+            ListMarketsOrder::Asc
+        }
+    }
+    ///`ListMarketsQ`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListMarketsQ(::std::string::String);
+    impl ::std::ops::Deref for ListMarketsQ {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListMarketsQ> for ::std::string::String {
+        fn from(value: ListMarketsQ) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ListMarketsQ {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 100usize {
+                return Err("longer than 100 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMarketsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMarketsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMarketsQ {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ListMarketsSort`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListMarketsSort {
+        #[serde(rename = "venue")]
+        Venue,
+        #[serde(rename = "close_at")]
+        CloseAt,
+        #[serde(rename = "updated_at")]
+        UpdatedAt,
+        #[serde(rename = "first_seen_at")]
+        FirstSeenAt,
+    }
+    impl ::std::fmt::Display for ListMarketsSort {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Venue => f.write_str("venue"),
+                Self::CloseAt => f.write_str("close_at"),
+                Self::UpdatedAt => f.write_str("updated_at"),
+                Self::FirstSeenAt => f.write_str("first_seen_at"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListMarketsSort {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "venue" => Ok(Self::Venue),
+                "close_at" => Ok(Self::CloseAt),
+                "updated_at" => Ok(Self::UpdatedAt),
+                "first_seen_at" => Ok(Self::FirstSeenAt),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMarketsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMarketsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListMarketsSort {
+        fn default() -> Self {
+            ListMarketsSort::Venue
+        }
+    }
+    ///`ListMarketsStatusItem`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListMarketsStatusItem {
+        #[serde(rename = "open")]
+        Open,
+        #[serde(rename = "closed")]
+        Closed,
+        #[serde(rename = "resolved")]
+        Resolved,
+        #[serde(rename = "voided")]
+        Voided,
+    }
+    impl ::std::fmt::Display for ListMarketsStatusItem {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Open => f.write_str("open"),
+                Self::Closed => f.write_str("closed"),
+                Self::Resolved => f.write_str("resolved"),
+                Self::Voided => f.write_str("voided"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListMarketsStatusItem {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "open" => Ok(Self::Open),
+                "closed" => Ok(Self::Closed),
+                "resolved" => Ok(Self::Resolved),
+                "voided" => Ok(Self::Voided),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMarketsStatusItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMarketsStatusItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///`ListMarketsVenueEventId`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListMarketsVenueEventId(::std::string::String);
+    impl ::std::ops::Deref for ListMarketsVenueEventId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListMarketsVenueEventId> for ::std::string::String {
+        fn from(value: ListMarketsVenueEventId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ListMarketsVenueEventId {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMarketsVenueEventId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMarketsVenueEventId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMarketsVenueEventId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ListMatchedEventsOrder`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListMatchedEventsOrder {
+        #[serde(rename = "asc")]
+        Asc,
+        #[serde(rename = "desc")]
+        Desc,
+    }
+    impl ::std::fmt::Display for ListMatchedEventsOrder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Asc => f.write_str("asc"),
+                Self::Desc => f.write_str("desc"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListMatchedEventsOrder {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "asc" => Ok(Self::Asc),
+                "desc" => Ok(Self::Desc),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMatchedEventsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMatchedEventsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListMatchedEventsOrder {
+        fn default() -> Self {
+            ListMatchedEventsOrder::Asc
+        }
+    }
+    ///`ListMatchedEventsSort`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListMatchedEventsSort {
+        #[serde(rename = "event_id")]
+        EventId,
+        #[serde(rename = "published_at")]
+        PublishedAt,
+    }
+    impl ::std::fmt::Display for ListMatchedEventsSort {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::EventId => f.write_str("event_id"),
+                Self::PublishedAt => f.write_str("published_at"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListMatchedEventsSort {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "event_id" => Ok(Self::EventId),
+                "published_at" => Ok(Self::PublishedAt),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMatchedEventsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMatchedEventsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListMatchedEventsSort {
+        fn default() -> Self {
+            ListMatchedEventsSort::EventId
+        }
+    }
     ///`ListMatchedEventsStatus`
     #[derive(
         ::serde::Deserialize,
@@ -1133,6 +2091,126 @@ data policy rule can withhold it later, with blocked true.
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
             value.parse()
+        }
+    }
+    ///`ListPairsOrder`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListPairsOrder {
+        #[serde(rename = "asc")]
+        Asc,
+        #[serde(rename = "desc")]
+        Desc,
+    }
+    impl ::std::fmt::Display for ListPairsOrder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Asc => f.write_str("asc"),
+                Self::Desc => f.write_str("desc"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListPairsOrder {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "asc" => Ok(Self::Asc),
+                "desc" => Ok(Self::Desc),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListPairsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListPairsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListPairsOrder {
+        fn default() -> Self {
+            ListPairsOrder::Asc
+        }
+    }
+    ///`ListPairsSort`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListPairsSort {
+        #[serde(rename = "event_id")]
+        EventId,
+        #[serde(rename = "published_at")]
+        PublishedAt,
+    }
+    impl ::std::fmt::Display for ListPairsSort {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::EventId => f.write_str("event_id"),
+                Self::PublishedAt => f.write_str("published_at"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListPairsSort {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "event_id" => Ok(Self::EventId),
+                "published_at" => Ok(Self::PublishedAt),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListPairsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListPairsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListPairsSort {
+        fn default() -> Self {
+            ListPairsSort::EventId
         }
     }
     ///`ListPairsStatus`
@@ -1194,6 +2272,126 @@ data policy rule can withhold it later, with blocked true.
             value.parse()
         }
     }
+    ///`ListResolutionsOrder`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListResolutionsOrder {
+        #[serde(rename = "asc")]
+        Asc,
+        #[serde(rename = "desc")]
+        Desc,
+    }
+    impl ::std::fmt::Display for ListResolutionsOrder {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Asc => f.write_str("asc"),
+                Self::Desc => f.write_str("desc"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListResolutionsOrder {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "asc" => Ok(Self::Asc),
+                "desc" => Ok(Self::Desc),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListResolutionsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListResolutionsOrder {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListResolutionsOrder {
+        fn default() -> Self {
+            ListResolutionsOrder::Asc
+        }
+    }
+    ///`ListResolutionsSort`
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum ListResolutionsSort {
+        #[serde(rename = "venue")]
+        Venue,
+        #[serde(rename = "resolved_at")]
+        ResolvedAt,
+    }
+    impl ::std::fmt::Display for ListResolutionsSort {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Venue => f.write_str("venue"),
+                Self::ResolvedAt => f.write_str("resolved_at"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListResolutionsSort {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "venue" => Ok(Self::Venue),
+                "resolved_at" => Ok(Self::ResolvedAt),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListResolutionsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListResolutionsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListResolutionsSort {
+        fn default() -> Self {
+            ListResolutionsSort::Venue
+        }
+    }
     ///`LockedBundle`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct LockedBundle {
@@ -1226,23 +2424,28 @@ this request. Those fields are null and block_reason_code says why.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub close_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
         /**The fees.category row that prices this market's taker fee (schema
-1.3.0), in force while the market was open: for Polymarket the fee
-schedule category derived from the market's category label as the
-venue publishes it (other when the label is unknown; null when the
-label could name more than one row, such as Sports), for Kalshi
-the series' fee_type and fee_multiplier as fee_type:multiplier
-(quadratic:1), moved by a scheduled change only on the markets
-open at its time. Null until the venue has told us, and null when
-the data policy withholds it (it is derived from the market text).
+1.3.0), in force while the market was open. For Polymarket, the
+row with the terms the venue states for the market; when several
+rows have the same terms, their names, sorted and joined by a
+vertical bar (finance|mentions|politics|tech), any of which gives
+the fee; null when no row has those terms. For Kalshi, the series'
+fee_type and fee_multiplier as fee_type:multiplier (quadratic:1),
+moved by a scheduled change only on the markets open at its time.
+Null until the venue has told us, and null when the data policy
+withholds it.
 */
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub fee_category: ::std::option::Option<::std::string::String>,
-        ///Time of the first known trade, UTC.
+        /**Time Skewtape first stored this market, UTC: what
+sort=first_seen_at orders by.
+*/
+        pub first_seen_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        ///The first fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub first_trade_at: ::std::option::Option<
             ::chrono::DateTime<::chrono::offset::Utc>,
         >,
-        ///Time of the latest known trade, UTC.
+        ///The latest fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub last_trade_at: ::std::option::Option<
             ::chrono::DateTime<::chrono::offset::Utc>,
@@ -1440,6 +2643,16 @@ event id.
         pub members: ::std::vec::Vec<MatchedEventMember>,
         ///Version of the matching method used for this matched event.
         pub method_version: ::std::string::String,
+        /**Time this matched event was first published (first approved), UTC. It
+does not move when the event is reviewed again. Null for an event
+published before schema 1.5.0 with no publishing review on record,
+until it is sent to rereview and approved again: it then takes the
+time of that approval.
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub published_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
         ///Canonical question this matched event stands for, in the words of a member whose text the data policy ships for this request. With no such member it reads as the first active member's venue:market_id, for example polymarket:0xabc.
         pub question_canonical: ::std::string::String,
         ///True only if all active members resolve identically.
@@ -1456,7 +2669,14 @@ event id.
         pub reviewed_at: ::chrono::DateTime<::chrono::offset::Utc>,
         ///Name or id of the reviewer who approved this matched event.
         pub reviewer: ::std::string::String,
-        ///Full reviewer notes, on the Pro plan; null on the others.
+        /**The matcher's notes on this event: for each link between its
+members, the code comparison's result and flags; the judge's
+verdict, confidence, the differences it found and its rule note;
+and, when the second model ran, its verdict and confidence.
+Written by the matcher's models and checked by its code, never a
+person's review. Present on Pro and above; absent on the other
+plans, which do not include the notes.
+*/
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub reviewer_notes: ::std::option::Option<::std::string::String>,
         ///Plain-words note on rule differences. Required when resolution_equal is false.
@@ -1748,13 +2968,30 @@ page. Pass it as the cursor query parameter.
 event_id (st_evt_...).
 */
         pub pair_id: ::std::string::String,
+        /**Time this matched event was first published (first approved), UTC. It
+does not move when the event is reviewed again. Null for an event
+published before schema 1.5.0 with no publishing review on record,
+until it is sent to rereview and approved again: it then takes the
+time of that approval.
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub published_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
         ///True when member venues would settle the same question the same way.
         pub resolution_equal: bool,
         ///Time of the review decision, UTC.
         pub reviewed_at: ::chrono::DateTime<::chrono::offset::Utc>,
         ///Name or id of the reviewer who approved this pair.
         pub reviewer: ::std::string::String,
-        ///Full reviewer notes, on the Pro plan; null on the others.
+        /**The matcher's notes on this event: for each link between its
+members, the code comparison's result and flags; the judge's
+verdict, confidence, the differences it found and its rule note;
+and, when the second model ran, its verdict and confidence.
+Written by the matcher's models and checked by its code, never a
+person's review. Present on Pro and above; absent on the other
+plans, which do not include the notes.
+*/
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub reviewer_notes: ::std::option::Option<::std::string::String>,
         ///Plain-words note on rule differences. Required when resolution_equal is false.
@@ -1934,6 +3171,31 @@ plan's name and what it includes.
             value.parse()
         }
     }
+    ///`PlannedVenue`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PlannedVenue {
+        ///The country it is based in, or the chain it runs on.
+        pub country_or_chain: ::std::string::String,
+        ///The venue's own name for itself.
+        pub display_name: ::std::string::String,
+        ///The venue's own website.
+        pub homepage_url: ::std::string::String,
+        ///What kind of venue it is: regulated-us, regulated-intl, on-chain or offshore.
+        pub kind: ::std::string::String,
+        ///One line saying what the venue is, from public sources.
+        pub public_description: ::std::string::String,
+        ///Who regulates it, or "none (on-chain)" for a venue no regulator licenses.
+        pub regulator: ::std::string::String,
+        /**The key the venue will have once it is served. It is not served
+today: a data endpoint treats it as it treats any unknown venue.
+*/
+        pub slug: ::std::string::String,
+    }
+    impl PlannedVenue {
+        pub fn builder() -> builder::PlannedVenue {
+            Default::default()
+        }
+    }
     ///`QuoteContext`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct QuoteContext {
@@ -2033,8 +3295,9 @@ blocked and quotes a masked one with its fee unknown.
         ///The fee row that prices the member's market at as_of; null unless fee_status is ok.
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub fee: ::std::option::Option<Fee>,
-        /**The fee category that prices the member's market (markets.fee_category);
-null when the market has none or the data policy withholds it.
+        /**The fee category that prices the member's market (markets.fee_category,
+which can join several names on Polymarket); null when the market
+has none or the data policy withholds it.
 */
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub fee_category: ::std::option::Option<::std::string::String>,
@@ -2592,6 +3855,13 @@ https://docs.skewtape.com/rights.
 embedded is the one the data rights page describes.
 */
         pub geoblock_policy: ::std::string::String,
+        /**Venues Skewtape plans to serve and does not serve yet, listed
+alongside `data`, which holds only the venues it serves. Identity
+fields only: no rights, history or coverage. Empty when none is
+planned.
+*/
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub planned: ::std::vec::Vec<PlannedVenue>,
     }
     impl VenueList {
         pub fn builder() -> builder::VenueList {
@@ -2600,6 +3870,375 @@ embedded is the one the data rights page describes.
     }
     /// Types for composing complex structures.
     pub mod builder {
+        #[derive(Clone, Debug)]
+        pub struct Availability {
+            as_of: ::std::result::Result<super::AvailabilityAsOf, ::std::string::String>,
+            default: ::std::result::Result<
+                super::AvailabilityDefault,
+                ::std::string::String,
+            >,
+            features: ::std::result::Result<
+                ::std::vec::Vec<super::AvailabilityFeature>,
+                ::std::string::String,
+            >,
+            policy: ::std::result::Result<::std::string::String, ::std::string::String>,
+            policy_sha256: ::std::result::Result<
+                super::AvailabilityPolicySha256,
+                ::std::string::String,
+            >,
+            rules: ::std::result::Result<
+                ::std::vec::Vec<super::AvailabilityRule>,
+                ::std::string::String,
+            >,
+            venues: ::std::result::Result<
+                ::std::vec::Vec<super::AvailabilityVenue>,
+                ::std::string::String,
+            >,
+            version: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for Availability {
+            fn default() -> Self {
+                Self {
+                    as_of: Err("no value supplied for as_of".to_string()),
+                    default: Err("no value supplied for default".to_string()),
+                    features: Err("no value supplied for features".to_string()),
+                    policy: Err("no value supplied for policy".to_string()),
+                    policy_sha256: Err(
+                        "no value supplied for policy_sha256".to_string(),
+                    ),
+                    rules: Err("no value supplied for rules".to_string()),
+                    venues: Err("no value supplied for venues".to_string()),
+                    version: Err("no value supplied for version".to_string()),
+                }
+            }
+        }
+        impl Availability {
+            pub fn as_of<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AvailabilityAsOf>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.as_of = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for as_of: {e}")
+                    });
+                self
+            }
+            pub fn default<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AvailabilityDefault>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.default = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for default: {e}")
+                    });
+                self
+            }
+            pub fn features<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::AvailabilityFeature>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.features = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for features: {e}")
+                    });
+                self
+            }
+            pub fn policy<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.policy = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for policy: {e}")
+                    });
+                self
+            }
+            pub fn policy_sha256<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AvailabilityPolicySha256>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.policy_sha256 = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for policy_sha256: {e}")
+                    });
+                self
+            }
+            pub fn rules<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::AvailabilityRule>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.rules = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for rules: {e}")
+                    });
+                self
+            }
+            pub fn venues<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::AvailabilityVenue>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venues = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venues: {e}")
+                    });
+                self
+            }
+            pub fn version<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.version = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for version: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<Availability> for super::Availability {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: Availability,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    as_of: value.as_of?,
+                    default: value.default?,
+                    features: value.features?,
+                    policy: value.policy?,
+                    policy_sha256: value.policy_sha256?,
+                    rules: value.rules?,
+                    venues: value.venues?,
+                    version: value.version?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::Availability> for Availability {
+            fn from(value: super::Availability) -> Self {
+                Self {
+                    as_of: Ok(value.as_of),
+                    default: Ok(value.default),
+                    features: Ok(value.features),
+                    policy: Ok(value.policy),
+                    policy_sha256: Ok(value.policy_sha256),
+                    rules: Ok(value.rules),
+                    venues: Ok(value.venues),
+                    version: Ok(value.version),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct AvailabilityRule {
+            countries: ::std::result::Result<
+                super::AvailabilityRuleCountries,
+                ::std::string::String,
+            >,
+            effect: ::std::result::Result<
+                super::AvailabilityRuleEffect,
+                ::std::string::String,
+            >,
+            feature: ::std::result::Result<
+                super::AvailabilityFeature,
+                ::std::string::String,
+            >,
+            mask_fields: ::std::result::Result<
+                ::std::vec::Vec<::std::string::String>,
+                ::std::string::String,
+            >,
+            reason_code: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            venue: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for AvailabilityRule {
+            fn default() -> Self {
+                Self {
+                    countries: Err("no value supplied for countries".to_string()),
+                    effect: Err("no value supplied for effect".to_string()),
+                    feature: Err("no value supplied for feature".to_string()),
+                    mask_fields: Ok(Default::default()),
+                    reason_code: Ok(Default::default()),
+                    venue: Err("no value supplied for venue".to_string()),
+                }
+            }
+        }
+        impl AvailabilityRule {
+            pub fn countries<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AvailabilityRuleCountries>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.countries = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for countries: {e}")
+                    });
+                self
+            }
+            pub fn effect<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AvailabilityRuleEffect>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.effect = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for effect: {e}")
+                    });
+                self
+            }
+            pub fn feature<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AvailabilityFeature>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.feature = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for feature: {e}")
+                    });
+                self
+            }
+            pub fn mask_fields<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.mask_fields = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for mask_fields: {e}")
+                    });
+                self
+            }
+            pub fn reason_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reason_code = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reason_code: {e}")
+                    });
+                self
+            }
+            pub fn venue<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venue = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venue: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<AvailabilityRule> for super::AvailabilityRule {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: AvailabilityRule,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    countries: value.countries?,
+                    effect: value.effect?,
+                    feature: value.feature?,
+                    mask_fields: value.mask_fields?,
+                    reason_code: value.reason_code?,
+                    venue: value.venue?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::AvailabilityRule> for AvailabilityRule {
+            fn from(value: super::AvailabilityRule) -> Self {
+                Self {
+                    countries: Ok(value.countries),
+                    effect: Ok(value.effect),
+                    feature: Ok(value.feature),
+                    mask_fields: Ok(value.mask_fields),
+                    reason_code: Ok(value.reason_code),
+                    venue: Ok(value.venue),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct AvailabilityVenue {
+            display_name: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            slug: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for AvailabilityVenue {
+            fn default() -> Self {
+                Self {
+                    display_name: Err("no value supplied for display_name".to_string()),
+                    slug: Err("no value supplied for slug".to_string()),
+                }
+            }
+        }
+        impl AvailabilityVenue {
+            pub fn display_name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.display_name = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for display_name: {e}")
+                    });
+                self
+            }
+            pub fn slug<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.slug = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for slug: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<AvailabilityVenue> for super::AvailabilityVenue {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: AvailabilityVenue,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    display_name: value.display_name?,
+                    slug: value.slug?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::AvailabilityVenue> for AvailabilityVenue {
+            fn from(value: super::AvailabilityVenue) -> Self {
+                Self {
+                    display_name: Ok(value.display_name),
+                    slug: Ok(value.slug),
+                }
+            }
+        }
         #[derive(Clone, Debug)]
         pub struct Bundle {
             description: ::std::result::Result<
@@ -3795,6 +5434,10 @@ embedded is the one the data rights page describes.
                 ::std::string::String,
             >,
             blocked: ::std::result::Result<bool, ::std::string::String>,
+            chain_id: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
             contract_version: ::std::result::Result<
                 ::std::string::String,
                 ::std::string::String,
@@ -3846,6 +5489,7 @@ embedded is the one the data rights page describes.
                         "no value supplied for block_reason_code".to_string(),
                     ),
                     blocked: Err("no value supplied for blocked".to_string()),
+                    chain_id: Ok(Default::default()),
                     contract_version: Err(
                         "no value supplied for contract_version".to_string(),
                     ),
@@ -3907,6 +5551,18 @@ embedded is the one the data rights page describes.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for blocked: {e}")
+                    });
+                self
+            }
+            pub fn chain_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.chain_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for chain_id: {e}")
                     });
                 self
             }
@@ -4138,6 +5794,7 @@ embedded is the one the data rights page describes.
                     block_number: value.block_number?,
                     block_reason_code: value.block_reason_code?,
                     blocked: value.blocked?,
+                    chain_id: value.chain_id?,
                     contract_version: value.contract_version?,
                     decimals: value.decimals?,
                     fee_raw: value.fee_raw?,
@@ -4165,6 +5822,7 @@ embedded is the one the data rights page describes.
                     block_number: Ok(value.block_number),
                     block_reason_code: Ok(value.block_reason_code),
                     blocked: Ok(value.blocked),
+                    chain_id: Ok(value.chain_id),
                     contract_version: Ok(value.contract_version),
                     decimals: Ok(value.decimals),
                     fee_raw: Ok(value.fee_raw),
@@ -4343,6 +6001,10 @@ embedded is the one the data rights page describes.
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
+            first_seen_at: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
             first_trade_at: ::std::result::Result<
                 ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
                 ::std::string::String,
@@ -4412,6 +6074,9 @@ embedded is the one the data rights page describes.
                     category: Ok(Default::default()),
                     close_at: Ok(Default::default()),
                     fee_category: Ok(Default::default()),
+                    first_seen_at: Err(
+                        "no value supplied for first_seen_at".to_string(),
+                    ),
                     first_trade_at: Ok(Default::default()),
                     last_trade_at: Ok(Default::default()),
                     market_id: Err("no value supplied for market_id".to_string()),
@@ -4497,6 +6162,18 @@ embedded is the one the data rights page describes.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for fee_category: {e}")
+                    });
+                self
+            }
+            pub fn first_seen_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.first_seen_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for first_seen_at: {e}")
                     });
                 self
             }
@@ -4716,6 +6393,7 @@ embedded is the one the data rights page describes.
                     category: value.category?,
                     close_at: value.close_at?,
                     fee_category: value.fee_category?,
+                    first_seen_at: value.first_seen_at?,
                     first_trade_at: value.first_trade_at?,
                     last_trade_at: value.last_trade_at?,
                     market_id: value.market_id?,
@@ -4743,6 +6421,7 @@ embedded is the one the data rights page describes.
                     category: Ok(value.category),
                     close_at: Ok(value.close_at),
                     fee_category: Ok(value.fee_category),
+                    first_seen_at: Ok(value.first_seen_at),
                     first_trade_at: Ok(value.first_trade_at),
                     last_trade_at: Ok(value.last_trade_at),
                     market_id: Ok(value.market_id),
@@ -4842,6 +6521,10 @@ embedded is the one the data rights page describes.
                 ::std::string::String,
                 ::std::string::String,
             >,
+            published_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
             question_canonical: ::std::result::Result<
                 ::std::string::String,
                 ::std::string::String,
@@ -4894,6 +6577,7 @@ embedded is the one the data rights page describes.
                     method_version: Err(
                         "no value supplied for method_version".to_string(),
                     ),
+                    published_at: Ok(Default::default()),
                     question_canonical: Err(
                         "no value supplied for question_canonical".to_string(),
                     ),
@@ -4974,6 +6658,20 @@ embedded is the one the data rights page describes.
                         format!(
                             "error converting supplied value for method_version: {e}"
                         )
+                    });
+                self
+            }
+            pub fn published_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.published_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for published_at: {e}")
                     });
                 self
             }
@@ -5133,6 +6831,7 @@ embedded is the one the data rights page describes.
                     event_id: value.event_id?,
                     members: value.members?,
                     method_version: value.method_version?,
+                    published_at: value.published_at?,
                     question_canonical: value.question_canonical?,
                     resolution_equal: value.resolution_equal?,
                     resolution_source: value.resolution_source?,
@@ -5155,6 +6854,7 @@ embedded is the one the data rights page describes.
                     event_id: Ok(value.event_id),
                     members: Ok(value.members),
                     method_version: Ok(value.method_version),
+                    published_at: Ok(value.published_at),
                     question_canonical: Ok(value.question_canonical),
                     resolution_equal: Ok(value.resolution_equal),
                     resolution_source: Ok(value.resolution_source),
@@ -5553,6 +7253,10 @@ embedded is the one the data rights page describes.
                 ::std::string::String,
             >,
             pair_id: ::std::result::Result<::std::string::String, ::std::string::String>,
+            published_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
             resolution_equal: ::std::result::Result<bool, ::std::string::String>,
             reviewed_at: ::std::result::Result<
                 ::chrono::DateTime<::chrono::offset::Utc>,
@@ -5589,6 +7293,7 @@ embedded is the one the data rights page describes.
                         "no value supplied for method_version".to_string(),
                     ),
                     pair_id: Err("no value supplied for pair_id".to_string()),
+                    published_at: Ok(Default::default()),
                     resolution_equal: Err(
                         "no value supplied for resolution_equal".to_string(),
                     ),
@@ -5652,6 +7357,20 @@ embedded is the one the data rights page describes.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for pair_id: {e}")
+                    });
+                self
+            }
+            pub fn published_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.published_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for published_at: {e}")
                     });
                 self
             }
@@ -5768,6 +7487,7 @@ embedded is the one the data rights page describes.
                     members: value.members?,
                     method_version: value.method_version?,
                     pair_id: value.pair_id?,
+                    published_at: value.published_at?,
                     resolution_equal: value.resolution_equal?,
                     reviewed_at: value.reviewed_at?,
                     reviewer: value.reviewer?,
@@ -5786,6 +7506,7 @@ embedded is the one the data rights page describes.
                     members: Ok(value.members),
                     method_version: Ok(value.method_version),
                     pair_id: Ok(value.pair_id),
+                    published_at: Ok(value.published_at),
                     resolution_equal: Ok(value.resolution_equal),
                     reviewed_at: Ok(value.reviewed_at),
                     reviewer: Ok(value.reviewer),
@@ -5982,6 +7703,167 @@ embedded is the one the data rights page describes.
                     market_id: Ok(value.market_id),
                     outcome_map: Ok(value.outcome_map),
                     venue: Ok(value.venue),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PlannedVenue {
+            country_or_chain: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            display_name: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            homepage_url: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            kind: ::std::result::Result<::std::string::String, ::std::string::String>,
+            public_description: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            regulator: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            slug: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for PlannedVenue {
+            fn default() -> Self {
+                Self {
+                    country_or_chain: Err(
+                        "no value supplied for country_or_chain".to_string(),
+                    ),
+                    display_name: Err("no value supplied for display_name".to_string()),
+                    homepage_url: Err("no value supplied for homepage_url".to_string()),
+                    kind: Err("no value supplied for kind".to_string()),
+                    public_description: Err(
+                        "no value supplied for public_description".to_string(),
+                    ),
+                    regulator: Err("no value supplied for regulator".to_string()),
+                    slug: Err("no value supplied for slug".to_string()),
+                }
+            }
+        }
+        impl PlannedVenue {
+            pub fn country_or_chain<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.country_or_chain = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for country_or_chain: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn display_name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.display_name = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for display_name: {e}")
+                    });
+                self
+            }
+            pub fn homepage_url<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.homepage_url = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for homepage_url: {e}")
+                    });
+                self
+            }
+            pub fn kind<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.kind = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for kind: {e}")
+                    });
+                self
+            }
+            pub fn public_description<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.public_description = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for public_description: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn regulator<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.regulator = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for regulator: {e}")
+                    });
+                self
+            }
+            pub fn slug<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.slug = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for slug: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PlannedVenue> for super::PlannedVenue {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PlannedVenue,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    country_or_chain: value.country_or_chain?,
+                    display_name: value.display_name?,
+                    homepage_url: value.homepage_url?,
+                    kind: value.kind?,
+                    public_description: value.public_description?,
+                    regulator: value.regulator?,
+                    slug: value.slug?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PlannedVenue> for PlannedVenue {
+            fn from(value: super::PlannedVenue) -> Self {
+                Self {
+                    country_or_chain: Ok(value.country_or_chain),
+                    display_name: Ok(value.display_name),
+                    homepage_url: Ok(value.homepage_url),
+                    kind: Ok(value.kind),
+                    public_description: Ok(value.public_description),
+                    regulator: Ok(value.regulator),
+                    slug: Ok(value.slug),
                 }
             }
         }
@@ -7030,6 +8912,10 @@ embedded is the one the data rights page describes.
                 ::std::string::String,
                 ::std::string::String,
             >,
+            planned: ::std::result::Result<
+                ::std::vec::Vec<super::PlannedVenue>,
+                ::std::string::String,
+            >,
         }
         impl ::std::default::Default for VenueList {
             fn default() -> Self {
@@ -7038,6 +8924,7 @@ embedded is the one the data rights page describes.
                     geoblock_policy: Err(
                         "no value supplied for geoblock_policy".to_string(),
                     ),
+                    planned: Ok(Default::default()),
                 }
             }
         }
@@ -7068,6 +8955,18 @@ embedded is the one the data rights page describes.
                     });
                 self
             }
+            pub fn planned<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PlannedVenue>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.planned = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for planned: {e}")
+                    });
+                self
+            }
         }
         impl ::std::convert::TryFrom<VenueList> for super::VenueList {
             type Error = super::error::ConversionError;
@@ -7077,6 +8976,7 @@ embedded is the one the data rights page describes.
                 Ok(Self {
                     data: value.data?,
                     geoblock_policy: value.geoblock_policy?,
+                    planned: value.planned?,
                 })
             }
         }
@@ -7085,6 +8985,7 @@ embedded is the one the data rights page describes.
                 Self {
                     data: Ok(value.data),
                     geoblock_policy: Ok(value.geoblock_policy),
+                    planned: Ok(value.planned),
                 }
             }
         }
@@ -7198,6 +9099,32 @@ impl ClientInfo<()> for Client {
 }
 impl ClientHooks<()> for &Client {}
 impl Client {
+    /**What each venue serves, by country
+
+The data policy in force, as the availability page shows it. The
+response lists the live venues and the features the policy decides:
+read_data for the REST API and the MCP data tools, live_data for the
+live feed, download_bundle for the files. It also lists the rules
+that change what a request gets. For a venue and a feature, take the
+rule for the request's country first, then the "*" rule, then the
+default. No API key is needed, and the answer can be cached: it holds
+no market data. Placing orders is not in it, since Skewtape never
+routes an order.
+
+
+Sends a `GET` request to `/v1/availability`
+
+Arguments:
+- `if_none_match`: The ETag of an earlier answer; 304 when the answer has not changed since.
+```ignore
+let response = client.get_availability()
+    .if_none_match(if_none_match)
+    .send()
+    .await;
+```*/
+    pub fn get_availability(&self) -> builder::GetAvailability<'_> {
+        builder::GetAvailability::new(self)
+    }
     /**Bundles visible to the account
 
 The published bundles your account may download, each with its
@@ -7242,7 +9169,10 @@ the plan's candle venues are left out, and members whose venue the
 data policy blocks for the request contribute no rows. A missing or
 hidden event_id is 404. Free and History plans get Polymarket daily
 candles (res=1d) only; other venues, and the 1m and 1h sizes, need
-Builder or above.
+Builder or above (403 forbidden_plan). With venue, alone or with
+market_id, a venue the data policy blocks for the request is 403
+blocked, with error.block_reason_code saying why; the plan is checked
+first, so a venue or size outside the plan never shows the policy.
 
 
 Sends a `GET` request to `/v1/candles`
@@ -7460,7 +9390,11 @@ alone, from and to are at most 7 days apart. Fills arrive within a day.
 event_id resolves an approved matched event the caller can see and
 reads its active members only; members whose venue the data policy
 blocks for the request contribute no rows. A missing or hidden
-event_id is 404. Free and History plans do not include fills.
+event_id is 404. Free and History plans do not include fills: 403
+forbidden_plan, whatever the venue. With venue, alone or with
+market_id, a venue the data policy blocks for the request is 403
+blocked, with error.block_reason_code saying why; the plan is checked
+first, so a plan without fills never learns the policy.
 
 
 Sends a `GET` request to `/v1/fills`
@@ -7508,15 +9442,36 @@ let response = client.list_fills()
     }
     /**List markets
 
-Markets in (venue, market_id) order. Filter by venue, up to 100
-market_id values, and updated_since. A field the data policy withholds
-for this request is null, with blocked true and block_reason_code
-saying why.
+Markets in (venue, market_id) order, or by close_at, updated_at or
+first_seen_at with sort, ties broken by (venue, market_id). venue and
+market_id compare byte by byte (their UTF-8 bytes, so "B" comes before
+"a"), in the order and as tie-breakers alike. order desc reverses the
+sort and its tie-breakers. A market with no close_at
+comes after every market that has one, in both orders, and no
+close_after or close_before range matches it. Filters combine: a
+market is listed when it passes every filter given.
+
+A field the data policy withholds for this request is null, with
+blocked true and block_reason_code saying why. A filter on such a
+field (q, category, venue_event_id) matches none of that venue's
+markets, so it never tells what the field holds.
+
+Each database query of a list read is stopped past 10 seconds, and
+the read answered 400 invalid_request; error.message names the filter
+that narrows it. The bound is per query, not per page: one page can
+take more than one query (the rows with no sort value are read after
+the others).
 
 
 Sends a `GET` request to `/v1/markets`
 
 Arguments:
+- `category`: Only markets whose category label is exactly one of these (at most
+20). A venue whose category the data policy withholds for this
+request matches none.
+
+- `close_after`: Only markets whose close_at is at or after this UTC time.
+- `close_before`: Only markets whose close_at is before this UTC time.
 - `cursor`: Opaque pagination cursor from a previous next_cursor. Bound to the
 operation and its query filters (not limit). Tampered, malformed,
 foreign-route or foreign-query cursors are 400 invalid_request with
@@ -7525,16 +9480,45 @@ no detail.
 - `limit`: Page size. Default 100, maximum 1,000. It may change from one page
 to the next; the cursor does not depend on it.
 
-- `market_id`: Restrict to these market ids (at most 100).
+- `market_id`: Restrict to these market ids (at most 100). Requires venue, since
+market ids are per venue; without it, 400 invalid_request.
+
+- `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
+Rows with no value for the sort come last in both orders.
+
+- `q`: Keyword search on the question, read as English: words (stemmed,
+so election also finds elections), "quoted phrases", OR between
+two words, and -word to leave a word out. Results come in the sort
+order, not ranked by relevance. A venue whose question the data
+policy withholds for this request matches none.
+
+- `sort`: venue (the default) orders by (venue, market_id). close_at,
+updated_at and first_seen_at (the time Skewtape first stored the
+market) order by that field. Ties are broken by (venue,
+market_id).
+
+- `status`: Only markets in one of these statuses.
 - `updated_since`: Only markets updated at or after this UTC time.
 - `venue`: Restrict to one venue key.
+- `venue_event_id`: Only the markets of this venue event. Requires venue, since event
+ids are per venue; without it, 400 invalid_request. A venue whose
+venue_event_id the data policy withholds matches none.
+
 ```ignore
 let response = client.list_markets()
+    .category(category)
+    .close_after(close_after)
+    .close_before(close_before)
     .cursor(cursor)
     .limit(limit)
     .market_id(market_id)
+    .order(order)
+    .q(q)
+    .sort(sort)
+    .status(status)
     .updated_since(updated_since)
     .venue(venue)
+    .venue_event_id(venue_event_id)
     .send()
     .await;
 ```*/
@@ -7562,10 +9546,14 @@ let response = client.get_market()
     }
     /**List matched events
 
-Matched events in event_id order. Filters: min_confidence,
-resolution_equal, venue (any active member), status. Free and History
-keep events whose resolves_at is null or at most 30 days in the past.
-Plans see status approved only.
+Matched events in event_id order, or by published_at with sort, ties
+broken by event_id; event_id compares byte by byte. order desc
+reverses the sort and its tie-breaker.
+An event with no published_at comes after every event that has one,
+in both orders. Filters: min_confidence, resolution_equal, venue (any
+active member), status. Free and History keep events whose resolves_at
+is null or at most 30 days in the past. Plans see status approved
+only.
 
 
 Sends a `GET` request to `/v1/matched_events`
@@ -7580,7 +9568,14 @@ no detail.
 to the next; the cursor does not depend on it.
 
 - `min_confidence`: Minimum overall confidence (inclusive).
+- `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
+Rows with no value for the sort come last in both orders.
+
 - `resolution_equal`: Keep only events whose members all settle the same way (true), or only those that do not (false).
+- `sort`: event_id (the default) orders by event_id; published_at orders by
+the time the matched event was first published, ties broken by
+event_id.
+
 - `status`
 - `venue`: Restrict to events with an active member on this venue.
 ```ignore
@@ -7588,7 +9583,9 @@ let response = client.list_matched_events()
     .cursor(cursor)
     .limit(limit)
     .min_confidence(min_confidence)
+    .order(order)
     .resolution_equal(resolution_equal)
+    .sort(sort)
     .status(status)
     .venue(venue)
     .send()
@@ -7617,7 +9614,7 @@ let response = client.get_matched_event()
     /**List two-member matched events
 
 Matched events with exactly two active members, in the pair shape.
-The same filters and the same data as /v1/matched_events.
+The same filters, sorts and data as /v1/matched_events.
 
 
 Sends a `GET` request to `/v1/pairs`
@@ -7632,7 +9629,14 @@ no detail.
 to the next; the cursor does not depend on it.
 
 - `min_confidence`
+- `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
+Rows with no value for the sort come last in both orders.
+
 - `resolution_equal`
+- `sort`: event_id (the default) orders by event_id; published_at orders by
+the time the matched event was first published, ties broken by
+event_id.
+
 - `status`
 - `venue`
 ```ignore
@@ -7640,7 +9644,9 @@ let response = client.list_pairs()
     .cursor(cursor)
     .limit(limit)
     .min_confidence(min_confidence)
+    .order(order)
     .resolution_equal(resolution_equal)
+    .sort(sort)
     .status(status)
     .venue(venue)
     .send()
@@ -7693,8 +9699,19 @@ let response = client.get_quote_context()
     }
     /**List resolution events
 
-Resolution events in (venue, market_id, seq) order. Filter by venue,
-up to 100 market_id values, and created_since.
+Resolution events in (venue, market_id, seq) order, or by resolved_at
+with sort, ties broken by (venue, market_id, seq). venue and market_id
+compare byte by byte (their UTF-8 bytes, so "B" comes before "a"), seq
+as a number. order desc reverses the sort and its tie-breakers. An event with no resolved_at comes after
+every event that has one, in both orders, and no resolved_after or
+resolved_before range matches it. Filters combine: an event is listed
+when it passes every filter given.
+
+Each database query of a list read is stopped past 10 seconds, and
+the read answered 400 invalid_request; error.message names the filter
+that narrows it. The bound is per query, not per page: one page can
+take more than one query (the rows with no sort value are read after
+the others).
 
 
 Sends a `GET` request to `/v1/resolutions`
@@ -7709,7 +9726,17 @@ no detail.
 - `limit`: Page size. Default 100, maximum 1,000. It may change from one page
 to the next; the cursor does not depend on it.
 
-- `market_id`: Restrict to these market ids (at most 100).
+- `market_id`: Restrict to these market ids (at most 100). Requires venue, since
+market ids are per venue; without it, 400 invalid_request.
+
+- `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
+Rows with no value for the sort come last in both orders.
+
+- `resolved_after`: Only events whose resolved_at is at or after this UTC time.
+- `resolved_before`: Only events whose resolved_at is before this UTC time.
+- `sort`: venue (the default) orders by (venue, market_id, seq); resolved_at
+orders by resolved_at, ties broken by (venue, market_id, seq).
+
 - `venue`: Restrict to one venue, by its key.
 ```ignore
 let response = client.list_resolutions()
@@ -7717,6 +9744,10 @@ let response = client.list_resolutions()
     .cursor(cursor)
     .limit(limit)
     .market_id(market_id)
+    .order(order)
+    .resolved_after(resolved_after)
+    .resolved_before(resolved_before)
+    .sort(sort)
     .venue(venue)
     .send()
     .await;
@@ -7729,7 +9760,9 @@ let response = client.list_resolutions()
 Every venue Skewtape serves: its key, whether it is in beta, notices
 about its data (flags), the rights and earliest history of each kind
 of data, and how many of its closed markets have a final resolution.
-Not paged.
+Not paged. `planned` lists the venues Skewtape plans to serve and does
+not serve yet, with their identity only; each moves to `data` once
+Skewtape serves it.
 
 
 Sends a `GET` request to `/v1/venues`
@@ -7752,6 +9785,82 @@ pub mod builder {
         encode_path, ByteStream, ClientInfo, ClientHooks, Error, OperationInfo,
         RequestBuilderExt, ResponseValue,
     };
+    /**Builder for [`Client::get_availability`]
+
+[`Client::get_availability`]: super::Client::get_availability*/
+    #[derive(Debug, Clone)]
+    pub struct GetAvailability<'a> {
+        client: &'a super::Client,
+        if_none_match: Result<Option<::std::string::String>, String>,
+    }
+    impl<'a> GetAvailability<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                if_none_match: Ok(None),
+            }
+        }
+        pub fn if_none_match<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.if_none_match = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: string :: String` for if_none_match failed"
+                        .to_string()
+                });
+            self
+        }
+        ///Sends a `GET` request to `/v1/availability`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::Availability>, Error<types::ErrorEnvelope>> {
+            let Self { client, if_none_match } = self;
+            let if_none_match = if_none_match.map_err(Error::InvalidRequest)?;
+            let url = format!("{}/v1/availability", client.baseurl,);
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map
+                .append(
+                    ::reqwest::header::HeaderName::from_static("api-version"),
+                    ::reqwest::header::HeaderValue::from_static(
+                        super::Client::api_version(),
+                    ),
+                );
+            if let Some(value) = if_none_match {
+                header_map.append("If-None-Match", value.to_string().try_into()?);
+            }
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "get_availability",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response(response).await,
+                500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
     /**Builder for [`Client::list_bundles`]
 
 [`Client::list_bundles`]: super::Client::list_bundles*/
@@ -8661,22 +10770,80 @@ pub mod builder {
     #[derive(Debug, Clone)]
     pub struct ListMarkets<'a> {
         client: &'a super::Client,
+        category: Result<
+            Option<::std::vec::Vec<types::ListMarketsCategoryItem>>,
+            String,
+        >,
+        close_after: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
+        close_before: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
         cursor: Result<Option<::std::string::String>, String>,
         limit: Result<Option<::std::num::NonZeroU64>, String>,
         market_id: Result<Option<::std::vec::Vec<::std::string::String>>, String>,
+        order: Result<Option<types::ListMarketsOrder>, String>,
+        q: Result<Option<types::ListMarketsQ>, String>,
+        sort: Result<Option<types::ListMarketsSort>, String>,
+        status: Result<Option<::std::vec::Vec<types::ListMarketsStatusItem>>, String>,
         updated_since: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
         venue: Result<Option<::std::string::String>, String>,
+        venue_event_id: Result<Option<types::ListMarketsVenueEventId>, String>,
     }
     impl<'a> ListMarkets<'a> {
         pub fn new(client: &'a super::Client) -> Self {
             Self {
                 client: client,
+                category: Ok(None),
+                close_after: Ok(None),
+                close_before: Ok(None),
                 cursor: Ok(None),
                 limit: Ok(None),
                 market_id: Ok(None),
+                order: Ok(None),
+                q: Ok(None),
+                sort: Ok(None),
+                status: Ok(None),
                 updated_since: Ok(None),
                 venue: Ok(None),
+                venue_event_id: Ok(None),
             }
+        }
+        pub fn category<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::vec::Vec<types::ListMarketsCategoryItem>>,
+        {
+            self.category = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: vec :: Vec < ListMarketsCategoryItem >` for category failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn close_after<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.close_after = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for close_after failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn close_before<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.close_before = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for close_before failed"
+                        .to_string()
+                });
+            self
         }
         pub fn cursor<V>(mut self, value: V) -> Self
         where
@@ -8717,6 +10884,53 @@ pub mod builder {
                 });
             self
         }
+        pub fn order<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMarketsOrder>,
+        {
+            self.order = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListMarketsOrder` for order failed".to_string()
+                });
+            self
+        }
+        pub fn q<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMarketsQ>,
+        {
+            self.q = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `ListMarketsQ` for q failed".to_string());
+            self
+        }
+        pub fn sort<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMarketsSort>,
+        {
+            self.sort = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListMarketsSort` for sort failed".to_string()
+                });
+            self
+        }
+        pub fn status<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::vec::Vec<types::ListMarketsStatusItem>>,
+        {
+            self.status = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: vec :: Vec < ListMarketsStatusItem >` for status failed"
+                        .to_string()
+                });
+            self
+        }
         pub fn updated_since<V>(mut self, value: V) -> Self
         where
             V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
@@ -8743,16 +10957,52 @@ pub mod builder {
                 });
             self
         }
+        pub fn venue_event_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMarketsVenueEventId>,
+        {
+            self.venue_event_id = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListMarketsVenueEventId` for venue_event_id failed"
+                        .to_string()
+                });
+            self
+        }
         ///Sends a `GET` request to `/v1/markets`
         pub async fn send(
             self,
         ) -> Result<ResponseValue<types::MarketList>, Error<types::ErrorEnvelope>> {
-            let Self { client, cursor, limit, market_id, updated_since, venue } = self;
+            let Self {
+                client,
+                category,
+                close_after,
+                close_before,
+                cursor,
+                limit,
+                market_id,
+                order,
+                q,
+                sort,
+                status,
+                updated_since,
+                venue,
+                venue_event_id,
+            } = self;
+            let category = category.map_err(Error::InvalidRequest)?;
+            let close_after = close_after.map_err(Error::InvalidRequest)?;
+            let close_before = close_before.map_err(Error::InvalidRequest)?;
             let cursor = cursor.map_err(Error::InvalidRequest)?;
             let limit = limit.map_err(Error::InvalidRequest)?;
             let market_id = market_id.map_err(Error::InvalidRequest)?;
+            let order = order.map_err(Error::InvalidRequest)?;
+            let q = q.map_err(Error::InvalidRequest)?;
+            let sort = sort.map_err(Error::InvalidRequest)?;
+            let status = status.map_err(Error::InvalidRequest)?;
             let updated_since = updated_since.map_err(Error::InvalidRequest)?;
             let venue = venue.map_err(Error::InvalidRequest)?;
+            let venue_event_id = venue_event_id.map_err(Error::InvalidRequest)?;
             let url = format!("{}/v1/markets", client.baseurl,);
             let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
             header_map
@@ -8770,13 +11020,28 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
+                .query(&progenitor_client::QueryParam::new("category", &category))
+                .query(&progenitor_client::QueryParam::new("close_after", &close_after))
+                .query(
+                    &progenitor_client::QueryParam::new("close_before", &close_before),
+                )
                 .query(&progenitor_client::QueryParam::new("cursor", &cursor))
                 .query(&progenitor_client::QueryParam::new("limit", &limit))
                 .query(&progenitor_client::QueryParam::new("market_id", &market_id))
+                .query(&progenitor_client::QueryParam::new("order", &order))
+                .query(&progenitor_client::QueryParam::new("q", &q))
+                .query(&progenitor_client::QueryParam::new("sort", &sort))
+                .query(&progenitor_client::QueryParam::new("status", &status))
                 .query(
                     &progenitor_client::QueryParam::new("updated_since", &updated_since),
                 )
                 .query(&progenitor_client::QueryParam::new("venue", &venue))
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "venue_event_id",
+                        &venue_event_id,
+                    ),
+                )
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -8961,7 +11226,9 @@ pub mod builder {
         cursor: Result<Option<::std::string::String>, String>,
         limit: Result<Option<::std::num::NonZeroU64>, String>,
         min_confidence: Result<Option<f64>, String>,
+        order: Result<Option<types::ListMatchedEventsOrder>, String>,
         resolution_equal: Result<Option<bool>, String>,
+        sort: Result<Option<types::ListMatchedEventsSort>, String>,
         status: Result<Option<types::ListMatchedEventsStatus>, String>,
         venue: Result<Option<::std::string::String>, String>,
     }
@@ -8972,7 +11239,9 @@ pub mod builder {
                 cursor: Ok(None),
                 limit: Ok(None),
                 min_confidence: Ok(None),
+                order: Ok(None),
                 resolution_equal: Ok(None),
+                sort: Ok(None),
                 status: Ok(None),
                 venue: Ok(None),
             }
@@ -9015,6 +11284,18 @@ pub mod builder {
                 });
             self
         }
+        pub fn order<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMatchedEventsOrder>,
+        {
+            self.order = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListMatchedEventsOrder` for order failed".to_string()
+                });
+            self
+        }
         pub fn resolution_equal<V>(mut self, value: V) -> Self
         where
             V: std::convert::TryInto<bool>,
@@ -9024,6 +11305,18 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `bool` for resolution_equal failed".to_string()
+                });
+            self
+        }
+        pub fn sort<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMatchedEventsSort>,
+        {
+            self.sort = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListMatchedEventsSort` for sort failed".to_string()
                 });
             self
         }
@@ -9065,14 +11358,18 @@ pub mod builder {
                 cursor,
                 limit,
                 min_confidence,
+                order,
                 resolution_equal,
+                sort,
                 status,
                 venue,
             } = self;
             let cursor = cursor.map_err(Error::InvalidRequest)?;
             let limit = limit.map_err(Error::InvalidRequest)?;
             let min_confidence = min_confidence.map_err(Error::InvalidRequest)?;
+            let order = order.map_err(Error::InvalidRequest)?;
             let resolution_equal = resolution_equal.map_err(Error::InvalidRequest)?;
+            let sort = sort.map_err(Error::InvalidRequest)?;
             let status = status.map_err(Error::InvalidRequest)?;
             let venue = venue.map_err(Error::InvalidRequest)?;
             let url = format!("{}/v1/matched_events", client.baseurl,);
@@ -9100,12 +11397,14 @@ pub mod builder {
                         &min_confidence,
                     ),
                 )
+                .query(&progenitor_client::QueryParam::new("order", &order))
                 .query(
                     &progenitor_client::QueryParam::new(
                         "resolution_equal",
                         &resolution_equal,
                     ),
                 )
+                .query(&progenitor_client::QueryParam::new("sort", &sort))
                 .query(&progenitor_client::QueryParam::new("status", &status))
                 .query(&progenitor_client::QueryParam::new("venue", &venue))
                 .headers(header_map)
@@ -9277,7 +11576,9 @@ pub mod builder {
         cursor: Result<Option<::std::string::String>, String>,
         limit: Result<Option<::std::num::NonZeroU64>, String>,
         min_confidence: Result<Option<f64>, String>,
+        order: Result<Option<types::ListPairsOrder>, String>,
         resolution_equal: Result<Option<bool>, String>,
+        sort: Result<Option<types::ListPairsSort>, String>,
         status: Result<Option<types::ListPairsStatus>, String>,
         venue: Result<Option<::std::string::String>, String>,
     }
@@ -9288,7 +11589,9 @@ pub mod builder {
                 cursor: Ok(None),
                 limit: Ok(None),
                 min_confidence: Ok(None),
+                order: Ok(None),
                 resolution_equal: Ok(None),
+                sort: Ok(None),
                 status: Ok(None),
                 venue: Ok(None),
             }
@@ -9331,6 +11634,18 @@ pub mod builder {
                 });
             self
         }
+        pub fn order<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListPairsOrder>,
+        {
+            self.order = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListPairsOrder` for order failed".to_string()
+                });
+            self
+        }
         pub fn resolution_equal<V>(mut self, value: V) -> Self
         where
             V: std::convert::TryInto<bool>,
@@ -9340,6 +11655,18 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `bool` for resolution_equal failed".to_string()
+                });
+            self
+        }
+        pub fn sort<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListPairsSort>,
+        {
+            self.sort = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListPairsSort` for sort failed".to_string()
                 });
             self
         }
@@ -9377,14 +11704,18 @@ pub mod builder {
                 cursor,
                 limit,
                 min_confidence,
+                order,
                 resolution_equal,
+                sort,
                 status,
                 venue,
             } = self;
             let cursor = cursor.map_err(Error::InvalidRequest)?;
             let limit = limit.map_err(Error::InvalidRequest)?;
             let min_confidence = min_confidence.map_err(Error::InvalidRequest)?;
+            let order = order.map_err(Error::InvalidRequest)?;
             let resolution_equal = resolution_equal.map_err(Error::InvalidRequest)?;
+            let sort = sort.map_err(Error::InvalidRequest)?;
             let status = status.map_err(Error::InvalidRequest)?;
             let venue = venue.map_err(Error::InvalidRequest)?;
             let url = format!("{}/v1/pairs", client.baseurl,);
@@ -9412,12 +11743,14 @@ pub mod builder {
                         &min_confidence,
                     ),
                 )
+                .query(&progenitor_client::QueryParam::new("order", &order))
                 .query(
                     &progenitor_client::QueryParam::new(
                         "resolution_equal",
                         &resolution_equal,
                     ),
                 )
+                .query(&progenitor_client::QueryParam::new("sort", &sort))
                 .query(&progenitor_client::QueryParam::new("status", &status))
                 .query(&progenitor_client::QueryParam::new("venue", &venue))
                 .headers(header_map)
@@ -9699,6 +12032,16 @@ pub mod builder {
         cursor: Result<Option<::std::string::String>, String>,
         limit: Result<Option<::std::num::NonZeroU64>, String>,
         market_id: Result<Option<::std::vec::Vec<::std::string::String>>, String>,
+        order: Result<Option<types::ListResolutionsOrder>, String>,
+        resolved_after: Result<
+            Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            String,
+        >,
+        resolved_before: Result<
+            Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            String,
+        >,
+        sort: Result<Option<types::ListResolutionsSort>, String>,
         venue: Result<Option<::std::string::String>, String>,
     }
     impl<'a> ListResolutions<'a> {
@@ -9709,6 +12052,10 @@ pub mod builder {
                 cursor: Ok(None),
                 limit: Ok(None),
                 market_id: Ok(None),
+                order: Ok(None),
+                resolved_after: Ok(None),
+                resolved_before: Ok(None),
+                sort: Ok(None),
                 venue: Ok(None),
             }
         }
@@ -9764,6 +12111,56 @@ pub mod builder {
                 });
             self
         }
+        pub fn order<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListResolutionsOrder>,
+        {
+            self.order = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListResolutionsOrder` for order failed".to_string()
+                });
+            self
+        }
+        pub fn resolved_after<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.resolved_after = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for resolved_after failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn resolved_before<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.resolved_before = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for resolved_before failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn sort<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListResolutionsSort>,
+        {
+            self.sort = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListResolutionsSort` for sort failed".to_string()
+                });
+            self
+        }
         pub fn venue<V>(mut self, value: V) -> Self
         where
             V: std::convert::TryInto<::std::string::String>,
@@ -9781,11 +12178,26 @@ pub mod builder {
         pub async fn send(
             self,
         ) -> Result<ResponseValue<types::ResolutionList>, Error<types::ErrorEnvelope>> {
-            let Self { client, created_since, cursor, limit, market_id, venue } = self;
+            let Self {
+                client,
+                created_since,
+                cursor,
+                limit,
+                market_id,
+                order,
+                resolved_after,
+                resolved_before,
+                sort,
+                venue,
+            } = self;
             let created_since = created_since.map_err(Error::InvalidRequest)?;
             let cursor = cursor.map_err(Error::InvalidRequest)?;
             let limit = limit.map_err(Error::InvalidRequest)?;
             let market_id = market_id.map_err(Error::InvalidRequest)?;
+            let order = order.map_err(Error::InvalidRequest)?;
+            let resolved_after = resolved_after.map_err(Error::InvalidRequest)?;
+            let resolved_before = resolved_before.map_err(Error::InvalidRequest)?;
+            let sort = sort.map_err(Error::InvalidRequest)?;
             let venue = venue.map_err(Error::InvalidRequest)?;
             let url = format!("{}/v1/resolutions", client.baseurl,);
             let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
@@ -9810,6 +12222,20 @@ pub mod builder {
                 .query(&progenitor_client::QueryParam::new("cursor", &cursor))
                 .query(&progenitor_client::QueryParam::new("limit", &limit))
                 .query(&progenitor_client::QueryParam::new("market_id", &market_id))
+                .query(&progenitor_client::QueryParam::new("order", &order))
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "resolved_after",
+                        &resolved_after,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "resolved_before",
+                        &resolved_before,
+                    ),
+                )
+                .query(&progenitor_client::QueryParam::new("sort", &sort))
                 .query(&progenitor_client::QueryParam::new("venue", &venue))
                 .headers(header_map)
                 .build()?;
