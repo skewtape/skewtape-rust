@@ -18,7 +18,7 @@ then default. A venue with no rule is served whole.
         ///The effect where no rule applies.
         pub default: AvailabilityDefault,
         pub features: ::std::vec::Vec<AvailabilityFeature>,
-        ///The policy's name. embedded is production's, open staging's (no rule).
+        ///The policy's name: embedded is the service's own policy; open allows every venue on every action, with no rule.
         pub policy: ::std::string::String,
         ///The sha256 of the policy document, so two answers from one document compare equal.
         pub policy_sha256: AvailabilityPolicySha256,
@@ -568,7 +568,11 @@ then default. A venue with no rule is served whole.
         ///Bundles the account can download.
         pub bundles: ::std::vec::Vec<Bundle>,
         /**Bundles locked behind a higher plan, for the upgrade prompt.
-Free always receives History and Builder entries here.
+Free receives History (while checkout sells it) and Builder
+entries, History a Builder entry, and Builder, while a snapshot
+it did not buy is the latest published, an entry for it: plan is
+pro, which includes it, and the description names History too
+while checkout sells it.
 */
         pub locked_bundles: ::std::vec::Vec<LockedBundle>,
     }
@@ -2436,16 +2440,16 @@ withholds it.
 */
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub fee_category: ::std::option::Option<::std::string::String>,
-        /**Time Skewtape first stored this market, UTC: what
+        /**Time skewtape first stored this market, UTC: what
 sort=first_seen_at orders by.
 */
         pub first_seen_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        ///The first fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
+        ///The first fill skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not indexed yet.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub first_trade_at: ::std::option::Option<
             ::chrono::DateTime<::chrono::offset::Utc>,
         >,
-        ///The latest fill Skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not indexed yet.
+        ///The latest fill skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not indexed yet.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub last_trade_at: ::std::option::Option<
             ::chrono::DateTime<::chrono::offset::Utc>,
@@ -2457,7 +2461,7 @@ sort=first_seen_at orders by.
         pub open_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
         ///Selectable outcomes with labels and token ids.
         pub outcomes: ::std::vec::Vec<Outcome>,
-        ///Markers Skewtape sets on a market to treat with care, such as oracle_unlisted (a Polymarket condition prepared by an oracle outside the listed set) or migration (a Polymarket Protocol V2 market that stands for an older one). Empty when there are none.
+        ///Markers skewtape sets on a market to treat with care, such as oracle_unlisted (a Polymarket condition prepared by an oracle outside the listed set) or migration (a Polymarket Protocol V2 market that stands for an older one). Empty when there are none.
         pub quality_flags: ::std::vec::Vec<::std::string::String>,
         ///Market question text as published by the venue.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -2485,7 +2489,7 @@ policy withholds rules_text.
         pub venue: ::std::string::String,
         /**The venue's own grouping key for sibling markets, when it
 publishes one: for Polymarket, the id of the event or of the
-neg-risk group the market belongs to. Not a Skewtape matched
+neg-risk group the market belongs to. Not a skewtape matched
 event id.
 */
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -3483,7 +3487,7 @@ carries a fee; sk.quote counts no fee for the others and says so.
         ///The outcome this event sets or proposes, when it sets one. The outcome's label on Polymarket (1 or 2), and its token_id on Kalshi (yes or no), where both outcomes can carry one label.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub outcome: ::std::option::Option<::std::string::String>,
-        ///Time associated with this resolution step, UTC.
+        ///Time associated with this resolution step, UTC. Polymarket US publishes no settlement time, so for its rows this is the scheduled settlement bound: the earlier of the market's close time and its last update at the venue.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub resolved_at: ::std::option::Option<
             ::chrono::DateTime<::chrono::offset::Utc>,
@@ -3698,7 +3702,7 @@ carries a fee; sk.quote counts no fee for the others and says so.
     ///`VenueKindRights`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct VenueKindRights {
-        ///Earliest time Skewtape holds this kind from, or null when unknown.
+        ///Earliest time skewtape holds this kind from, or null when unknown.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub history_from: ::std::option::Option<
             ::chrono::DateTime<::chrono::offset::Utc>,
@@ -3855,7 +3859,7 @@ https://docs.skewtape.com/rights.
 embedded is the one the data rights page describes.
 */
         pub geoblock_policy: ::std::string::String,
-        /**Venues Skewtape plans to serve and does not serve yet, listed
+        /**Venues skewtape plans to serve and does not serve yet, listed
 alongside `data`, which holds only the venues it serves. Identity
 fields only: no rights, history or coverage. Empty when none is
 planned.
@@ -9024,9 +9028,9 @@ planned.
     }
 }
 #[derive(Clone, Debug)]
-/**Client for Skewtape API
+/**Client for skewtape API
 
-Prediction-market data from every venue Skewtape serves, in one schema:
+Prediction-market data from every venue skewtape serves, in one schema:
 markets, fills, candles, fees and resolutions, with matched events that
 link the same question across venues. GET /v1/venues lists the venues.
 
@@ -9108,7 +9112,7 @@ live feed, download_bundle for the files. It also lists the rules
 that change what a request gets. For a venue and a feature, take the
 rule for the request's country first, then the "*" rule, then the
 default. No API key is needed, and the answer can be cached: it holds
-no market data. Placing orders is not in it, since Skewtape never
+no market data. Placing orders is not in it, since skewtape never
 routes an order.
 
 
@@ -9132,6 +9136,10 @@ files as the bundle's manifest lists them:
 - each History snapshot a History purchase includes
   (skewtape-history-YYYY-MM), for a year from the purchase; a
   purchase refunded, or whose payment is disputed, includes none;
+- on Pro, the latest published History snapshot, for as long as the
+  account is on Pro: this month's, or the month before's until this
+  month's is published; and the snapshot of the month before the
+  latest, for 7 days after the latest is published;
 - on Builder and Pro, every published monthly delta
   (skewtape-delta-YYYY-MM).
 locked_bundles lists what a higher plan unlocks.
@@ -9226,8 +9234,12 @@ link given is logged against your account. The link carries no key:
 fetch it with a plain HTTP client.
 
 A bundle your plan or purchases do not include is 403
-forbidden_plan, with error.plan naming the plan that unlocks it; an
-unknown bundle, or a path its manifest does not list, is 404. A
+forbidden_plan, with error.plan naming the plan that unlocks it (for
+a snapshot, history, or pro for the latest ones while History is not
+sold); an unknown bundle, or a path its manifest does not list, is
+404. On Pro an older snapshot than the latest is 403 unless it was
+bought: a new month's snapshot replaces the one before it, which
+stays open for 7 days so that a download under way can finish. A
 bundle the data policy now withholds more of than when it was
 published is 403 blocked, with error.block_reason_code.
 
@@ -9493,7 +9505,7 @@ order, not ranked by relevance. A venue whose question the data
 policy withholds for this request matches none.
 
 - `sort`: venue (the default) orders by (venue, market_id). close_at,
-updated_at and first_seen_at (the time Skewtape first stored the
+updated_at and first_seen_at (the time skewtape first stored the
 market) order by that field. Ties are broken by (venue,
 market_id).
 
@@ -9675,7 +9687,7 @@ let response = client.get_pair()
     }
     /**Get the context of a quote on one matched event
 
-The one Skewtape call in sk.quote: one matched event's
+The one skewtape call in sk.quote: one matched event's
 active members, each with the tokens of its outcomes, its outcome
 map, its market's fee category and the fee row that prices it at
 as_of, and the event's resolution_equal and rule_note. It carries no
@@ -9757,12 +9769,12 @@ let response = client.list_resolutions()
     }
     /**List enabled venues
 
-Every venue Skewtape serves: its key, whether it is in beta, notices
+Every venue skewtape serves: its key, whether it is in beta, notices
 about its data (flags), the rights and earliest history of each kind
 of data, and how many of its closed markets have a final resolution.
-Not paged. `planned` lists the venues Skewtape plans to serve and does
+Not paged. `planned` lists the venues skewtape plans to serve and does
 not serve yet, with their identity only; each moves to `data` once
-Skewtape serves it.
+skewtape serves it.
 
 
 Sends a `GET` request to `/v1/venues`

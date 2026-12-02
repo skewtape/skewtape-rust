@@ -1,18 +1,16 @@
 [package]
 name = "skewtape"
-version = "0.1.7"
+version = "0.1.8"
 edition = "2021"
 rust-version = "1.88"
-description = "Client for the Skewtape API: prediction market data across venues. Generated from the OpenAPI spec; beta."
+description = "Client for the skewtape API: prediction market data across venues. Generated from the OpenAPI spec; beta."
 readme = "README.md"
 keywords = ["skewtape", "prediction-markets", "api", "client"]
 categories = ["api-bindings"]
-# The repository is skewtape/skewtape-rust (Olivier created it on 14 Nov 2026,
-# private for now); release-sdks.yml mirrors this crate there and tags it.
-# MIT (Olivier, 15 Nov 2026): LICENSE beside this file, mirrored with the
-# crate. TODO(decision): the crate's name on crates.io; publish stays false
-# until Olivier sets it, and until then the crate is used from the
-# repository by git.
+# The repository is skewtape/skewtape-rust; each release mirrors this crate
+# there and tags it. MIT: LICENSE beside this file, mirrored with the crate.
+# The crate is not on crates.io yet: publish stays false until its name there
+# is settled, and until then the crate is used from the repository by git.
 license = "MIT"
 repository = "https://github.com/skewtape/skewtape-rust"
 publish = false

@@ -1,6 +1,6 @@
-# Skewtape Rust SDK (beta)
+# skewtape Rust SDK (beta)
 
-The Rust client for the [Skewtape API](https://docs.skewtape.com): prediction market data across venues, with markets matched across them.
+The Rust client for the [skewtape API](https://docs.skewtape.com): prediction market data across venues, with markets matched across them.
 
 **Beta, and generated.** The calls and types in `src/generated.rs` are generated from the API's OpenAPI spec by [progenitor](https://github.com/oxidecomputer/progenitor) 0.15.1, in its builder style; nobody edits them, and the next release may change them. `src/lib.rs` is the thin hand-written part: the API key, a `User-Agent`, and retries.
 
@@ -36,7 +36,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 **Retries.** A call the API answers 429 with the error code `rate_limited` is retried up to 3 times by `sk.send`, after the response's `Retry-After` in seconds, or one second without it, as the Python and TypeScript SDKs do. A wait longer than 30 seconds is not waited for. Any other error comes back at once: a `quota_exceeded` 429 (the month's quota returns at `resets_at`, so retrying cannot help), a 5xx, and a call that gets no answer. One difference: a 429 whose body is not the API's envelope (a proxy's) is returned as `Error::InvalidResponsePayload`, not retried, since that error carries no status. `Client::builder()` sets `max_retries`, `max_retry_wait`, `timeout` and `base_url`.
 
-**What each request gets** is decided by Skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
+**What each request gets** is decided by skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).
 
 **The live feed.** `sk.stream` subscribes to the [live feed](https://docs.skewtape.com/feed) and keeps it going:
 
@@ -62,8 +62,8 @@ The major and minor follow the API's version; the patch is the SDK's own. `skewt
 
 ## For maintainers
 
-The generated client is staged in the tape repository (`sdk/rust`) and regenerated there from the public spec (`scripts/sdk-generate-go-rust.sh`, progenitor locked in `sdk/tools/rust-gen/Cargo.lock`); `scripts/sdk-check-go-rust.sh` fails on any hand edit in `src/generated.rs`. `cargo test` runs the client's tests, among them `tests/testdata.rs`, which decodes each response in `testdata/` (the goldens every Skewtape SDK runs against); `tests/smoke.rs` runs against a deployment when `SKEWTAPE_SMOKE_BASE_URL` and `SKEWTAPE_API_KEY` are set.
+The generated client is staged in the tape repository (`sdk/rust`) and regenerated there from the public spec (`scripts/sdk-generate-go-rust.sh`, progenitor locked in `sdk/tools/rust-gen/Cargo.lock`); `scripts/sdk-check-go-rust.sh` fails on any hand edit in `src/generated.rs`. `cargo test` runs the client's tests, among them `tests/testdata.rs`, which decodes each response in `testdata/` (the goldens every skewtape SDK runs against); `tests/smoke.rs` runs against a deployment when `SKEWTAPE_SMOKE_BASE_URL` and `SKEWTAPE_API_KEY` are set.
 
 ## Licence
 
-MIT, copyright 2026 Blockbrainers SAS (Skewtape): see [LICENSE](LICENSE).
+MIT, copyright 2026 Blockbrainers SAS (skewtape): see [LICENSE](LICENSE).

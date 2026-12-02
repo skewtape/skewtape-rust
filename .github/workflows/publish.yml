@@ -4,18 +4,17 @@
 # mirrored here by each release: change it there.
 #
 # Off for now: Cargo.toml says publish = false, and then this workflow says
-# so and stops. The licence is MIT (Cargo.toml's license, and LICENSE).
-# TODO(decision): Olivier chooses the crate's name on crates.io; tape's
-# sdk/rust/Cargo.toml then loses publish = false, and the next release
-# publishes.
+# so and stops. The crate is not on crates.io yet; once its name there is
+# settled, Cargo.toml loses publish = false and the next release publishes.
+# The licence is MIT (Cargo.toml's license, and LICENSE).
 #
 # crates.io trusted publishing can be set up only for a crate that exists, so
-# the first release goes out with a token: Olivier stores a crates.io API
-# token (scope publish-new and publish-update, this crate only) as the
-# CARGO_REGISTRY_TOKEN secret of this repository. After that release he adds
-# the trusted publisher on crates.io (owner skewtape, repository
-# skewtape-rust, workflow publish.yml, environment crates-io) and deletes the
-# secret: without it, the publish job takes a short-lived token from
+# the first release goes out with a token: a crates.io API token (scope
+# publish-new and publish-update, this crate only) stored as the
+# CARGO_REGISTRY_TOKEN secret of this repository. After that release the
+# trusted publisher is added on crates.io (owner skewtape, repository
+# skewtape-rust, workflow publish.yml, environment crates-io) and the secret
+# deleted: without it, the publish job takes a short-lived token from
 # crates.io by OIDC (rust-lang/crates-io-auth-action), which it revokes when
 # the job ends.
 #
