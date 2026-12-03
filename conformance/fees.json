@@ -144,6 +144,55 @@
       "want_fee_raw": 30000
     },
     {
+      "name": "min_price_down_above_half",
+      "formula": "min_price",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 20000
+      },
+      "decimals": 6,
+      "size_raw": 1415650,
+      "notional_raw": 1033424,
+      "want_fee_raw": 7644
+    },
+    {
+      "name": "min_price_down_below_half",
+      "formula": "min_price",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 20000
+      },
+      "decimals": 6,
+      "size_raw": 1415650,
+      "notional_raw": 382226,
+      "want_fee_raw": 7644
+    },
+    {
+      "name": "min_price_up_step10",
+      "formula": "min_price",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 20000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 1415650,
+      "notional_raw": 1033424,
+      "want_fee_raw": 7650
+    },
+    {
+      "name": "min_price_100_shares_at_0.50",
+      "formula": "min_price",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 20000
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1000000
+    },
+    {
       "name": "flat_bps_none",
       "formula": "flat_bps",
       "rounding": "none",

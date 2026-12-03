@@ -963,6 +963,8 @@ not retry a bad key: fix the key first.
         Complement,
         #[serde(rename = "flat_bps")]
         FlatBps,
+        #[serde(rename = "min_price")]
+        MinPrice,
         #[serde(rename = "zero")]
         Zero,
     }
@@ -972,6 +974,7 @@ not retry a bad key: fix the key first.
                 Self::Quadratic => f.write_str("quadratic"),
                 Self::Complement => f.write_str("complement"),
                 Self::FlatBps => f.write_str("flat_bps"),
+                Self::MinPrice => f.write_str("min_price"),
                 Self::Zero => f.write_str("zero"),
             }
         }
@@ -985,6 +988,7 @@ not retry a bad key: fix the key first.
                 "quadratic" => Ok(Self::Quadratic),
                 "complement" => Ok(Self::Complement),
                 "flat_bps" => Ok(Self::FlatBps),
+                "min_price" => Ok(Self::MinPrice),
                 "zero" => Ok(Self::Zero),
                 _ => Err("invalid value".into()),
             }
