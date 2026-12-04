@@ -181,6 +181,69 @@
       "want_fee_raw": 7650
     },
     {
+      "name": "notional_quadratic_600_usdt_at_0.60",
+      "formula": "notional_quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000
+      },
+      "decimals": 6,
+      "size_raw": 1000000000,
+      "notional_raw": 600000000,
+      "want_fee_raw": 5760000
+    },
+    {
+      "name": "notional_quadratic_down_above_half",
+      "formula": "notional_quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000
+      },
+      "decimals": 6,
+      "size_raw": 1415650,
+      "notional_raw": 1033424,
+      "want_fee_raw": 8147
+    },
+    {
+      "name": "notional_quadratic_up_step10_below_half",
+      "formula": "notional_quadratic",
+      "rounding": "up",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "decimals": 6,
+      "size_raw": 1415650,
+      "notional_raw": 382226,
+      "want_fee_raw": 3020
+    },
+    {
+      "name": "notional_quadratic_minimum_raises_to_quarter",
+      "formula": "notional_quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000
+      },
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 10000000,
+      "notional_raw": 5000000,
+      "want_fee_raw": 250000
+    },
+    {
+      "name": "notional_quadratic_100_shares_at_0.50",
+      "formula": "notional_quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000
+      },
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 500000
+    },
+    {
       "name": "min_price_100_shares_at_0.50",
       "formula": "min_price",
       "rounding": "down",

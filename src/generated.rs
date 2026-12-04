@@ -965,6 +965,8 @@ not retry a bad key: fix the key first.
         FlatBps,
         #[serde(rename = "min_price")]
         MinPrice,
+        #[serde(rename = "notional_quadratic")]
+        NotionalQuadratic,
         #[serde(rename = "zero")]
         Zero,
     }
@@ -975,6 +977,7 @@ not retry a bad key: fix the key first.
                 Self::Complement => f.write_str("complement"),
                 Self::FlatBps => f.write_str("flat_bps"),
                 Self::MinPrice => f.write_str("min_price"),
+                Self::NotionalQuadratic => f.write_str("notional_quadratic"),
                 Self::Zero => f.write_str("zero"),
             }
         }
@@ -989,6 +992,7 @@ not retry a bad key: fix the key first.
                 "complement" => Ok(Self::Complement),
                 "flat_bps" => Ok(Self::FlatBps),
                 "min_price" => Ok(Self::MinPrice),
+                "notional_quadratic" => Ok(Self::NotionalQuadratic),
                 "zero" => Ok(Self::Zero),
                 _ => Err("invalid value".into()),
             }
@@ -2445,7 +2449,10 @@ withholds it.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub fee_category: ::std::option::Option<::std::string::String>,
         /**Time skewtape first stored this market, UTC: what
-sort=first_seen_at orders by.
+sort=first_seen_at orders by. On Limitless, Myriad and
+Predict.fun, whose markets are read from a chain, it is the time
+the market was created on chain, which can be before skewtape
+read it.
 */
         pub first_seen_at: ::chrono::DateTime<::chrono::offset::Utc>,
         ///The first fill skewtape holds for the market, UTC, not the venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not indexed yet.
@@ -9175,7 +9182,9 @@ alone, or venue alone. from is inclusive and clamped to the plan's
 history; to is exclusive and must be after from. With venue alone,
 from and to are at most 7 days apart. Candles count each trade once
 (an order book match's maker legs, a market maker trade's one row)
-and arrive within an hour. event_id resolves an approved matched event
+and arrive within an hour of the end of the UTC hour that holds their
+bucket; a candle whose bucket has not ended is not served. event_id
+resolves an approved matched event
 the caller can see and reads its active members only; members outside
 the plan's candle venues are left out, and members whose venue the
 data policy blocks for the request contribute no rows. A missing or
@@ -9510,7 +9519,8 @@ policy withholds for this request matches none.
 
 - `sort`: venue (the default) orders by (venue, market_id). close_at,
 updated_at and first_seen_at (the time skewtape first stored the
-market) order by that field. Ties are broken by (venue,
+market or, on a venue read from a chain, the time it was created
+there) order by that field. Ties are broken by (venue,
 market_id).
 
 - `status`: Only markets in one of these statuses.
