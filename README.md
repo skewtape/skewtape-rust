@@ -12,6 +12,16 @@ cargo add skewtape --git https://github.com/skewtape/skewtape-rust
 
 The crate is not on crates.io yet, so Cargo takes it from its repository; add `--tag` with a release's tag to pin that release. Rust 1.88 or later. The calls are async, on tokio.
 
+## Upgrade from 0.1.11 or earlier
+
+From a date the [changelog](https://docs.skewtape.com/changelog) gives, skewtape serves Polymarket US fills, whose `side` is `unknown`: the venue publishes no side. The crate at `v0.1.11` and earlier does not know that value: a call whose response holds it returns `Error::InvalidResponsePayload`, and the whole page is lost. A fee formula it does not name does the same once its rows are served: `cent_bucket_bps`, Myriad's order book, fails a fees list or a quote context call. Move your pin to `v0.1.12` or later before that date:
+
+```bash
+cargo add skewtape --git https://github.com/skewtape/skewtape-rust --tag v0.1.12
+```
+
+0.1.12 changes the enums once ("Values the API adds later" below): give each `match` on them a wildcard arm, and clone or borrow a value you used to copy.
+
 ## Use
 
 ```rust
@@ -55,6 +65,10 @@ while let Some(msg) = st.next().await {
 ```
 
 It resumes from the last seq it handed you after every reconnect, so you get no gap and no duplicate. It waits 1 s, doubling to 30 s with jitter, after a failed connection, and pings every heartbeat. It drops a trade it gave you already, by `(venue, tx_hash, log_index)`, and in a `trades_batch` the fills it gave you already; a `trade_withdrawn` is handed over and its trade forgotten. It hands you `event`, `snapshot`, `resync` and the errors that leave the connection running; it ends with a `StreamError` on what reconnecting cannot fix, a bad key or a plan without the feed for example. Keep `st.resume_from()` to go on later with `StreamOptions { resume_from, .. }`. `st.next()` is cancel safe: under a timeout or in a `select!`, a call dropped early loses no message, and a connection being opened or a wait it was in goes on at the next call, so short calls still connect, back off and give up as one long call would. `st.closer()` ends it from another task. It runs on tokio, with the TLS the REST client uses, and the key never appears in a log, a `Debug` or an error.
+
+## Values the API adds later
+
+The API adds values to its enums over time: a fill's side gained `unknown`, for a venue that publishes no side (`types::FillSide::Unknown`). Each string enum of `skewtape::types` is `#[non_exhaustive]` and ends with `Unrecognized(String)`, which holds a value this version of the crate does not name, as the API sent it, and writes it back unchanged. So a response never fails on a new value: give a `match` a wildcard arm. Reading an enum from a string never fails either (`"x".parse::<types::FillSide>()` is `Unrecognized("x")`), and the API refuses a filter value it does not know. These enums are not `Copy`: clone one, or borrow it.
 
 ## Versions
 

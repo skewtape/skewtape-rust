@@ -51,5 +51,23 @@
       "blocked": false,
       "block_reason_code": null
     }
-  ]
+  ],
+  "links": [
+    {
+      "a": "kalshi:KXKBORFI-26NOV030430SAMKTW-Y",
+      "b": "polymarket:0x8b2e5f0c4d7a19e3b6f2c8a0d4e7b1f39c5a2d8e6b0f4c7a1d9e3b5f8c2a6d40",
+      "same_subject": true,
+      "same_measure": true,
+      "same_comparator": true,
+      "same_threshold": true,
+      "same_day": true,
+      "same_time": true,
+      "same_source": null,
+      "same_outcomes": true,
+      "same_void_rules": true,
+      "same_other_terms": true,
+      "flags_version": 1
+    }
+  ],
+  "matched_after_resolution": false
 }

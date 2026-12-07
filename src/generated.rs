@@ -93,26 +93,18 @@ then default. A venue with no rule is served whole.
         }
     }
     ///The effect where no rule applies.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum AvailabilityDefault {
-        #[serde(rename = "allow")]
         Allow,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for AvailabilityDefault {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Allow => f.write_str("allow"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -121,10 +113,12 @@ then default. A venue with no rule is served whole.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "allow" => Ok(Self::Allow),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "allow" => Self::Allow,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for AvailabilityDefault {
@@ -144,32 +138,22 @@ then default. A venue with no rule is served whole.
         }
     }
     ///read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum AvailabilityFeature {
-        #[serde(rename = "read_data")]
         ReadData,
-        #[serde(rename = "live_data")]
         LiveData,
-        #[serde(rename = "download_bundle")]
         DownloadBundle,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for AvailabilityFeature {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::ReadData => f.write_str("read_data"),
                 Self::LiveData => f.write_str("live_data"),
                 Self::DownloadBundle => f.write_str("download_bundle"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -178,12 +162,14 @@ then default. A venue with no rule is served whole.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "read_data" => Ok(Self::ReadData),
-                "live_data" => Ok(Self::LiveData),
-                "download_bundle" => Ok(Self::DownloadBundle),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "read_data" => Self::ReadData,
+                    "live_data" => Self::LiveData,
+                    "download_bundle" => Self::DownloadBundle,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for AvailabilityFeature {
@@ -357,26 +343,18 @@ then default. A venue with no rule is served whole.
         }
     }
     ///`AvailabilityRuleCountriesString`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum AvailabilityRuleCountriesString {
-        #[serde(rename = "*")]
         X,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for AvailabilityRuleCountriesString {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::X => f.write_str("*"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -385,10 +363,12 @@ then default. A venue with no rule is served whole.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "*" => Ok(Self::X),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "*" => Self::X,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for AvailabilityRuleCountriesString {
@@ -409,32 +389,22 @@ then default. A venue with no rule is served whole.
         }
     }
     ///block leaves the venue's data out; mask nulls mask_fields; allow, on a country rule, serves what the "*" rule would not.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum AvailabilityRuleEffect {
-        #[serde(rename = "allow")]
         Allow,
-        #[serde(rename = "block")]
         Block,
-        #[serde(rename = "mask")]
         Mask,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for AvailabilityRuleEffect {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Allow => f.write_str("allow"),
                 Self::Block => f.write_str("block"),
                 Self::Mask => f.write_str("mask"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -443,12 +413,14 @@ then default. A venue with no rule is served whole.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "allow" => Ok(Self::Allow),
-                "block" => Ok(Self::Block),
-                "mask" => Ok(Self::Mask),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "allow" => Self::Allow,
+                    "block" => Self::Block,
+                    "mask" => Self::Mask,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for AvailabilityRuleEffect {
@@ -630,32 +602,22 @@ while checkout sells it.
         }
     }
     ///Candle bucket size: 1m, 1h or 1d.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum CandleRes {
-        #[serde(rename = "1m")]
         X1m,
-        #[serde(rename = "1h")]
         X1h,
-        #[serde(rename = "1d")]
         X1d,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for CandleRes {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::X1m => f.write_str("1m"),
                 Self::X1h => f.write_str("1h"),
                 Self::X1d => f.write_str("1d"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -664,12 +626,14 @@ while checkout sells it.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "1m" => Ok(Self::X1m),
-                "1h" => Ok(Self::X1h),
-                "1d" => Ok(Self::X1d),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "1m" => Self::X1m,
+                    "1h" => Self::X1h,
+                    "1d" => Self::X1d,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for CandleRes {
@@ -812,43 +776,25 @@ never returns it. lookup_rate_limited (429) is the per-address limit
 on invalid API keys, apart from rate_limited so that a client does
 not retry a bad key: fix the key first.
 */
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ErrorCode {
-        #[serde(rename = "unauthorized")]
         Unauthorized,
-        #[serde(rename = "forbidden_plan")]
         ForbiddenPlan,
-        #[serde(rename = "blocked")]
         Blocked,
-        #[serde(rename = "not_found")]
         NotFound,
-        #[serde(rename = "invalid_request")]
         InvalidRequest,
-        #[serde(rename = "rate_limited")]
         RateLimited,
-        #[serde(rename = "lookup_rate_limited")]
         LookupRateLimited,
-        #[serde(rename = "quota_exceeded")]
         QuotaExceeded,
-        #[serde(rename = "internal")]
         Internal,
-        #[serde(rename = "docs_unavailable")]
         DocsUnavailable,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ErrorCode {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Unauthorized => f.write_str("unauthorized"),
                 Self::ForbiddenPlan => f.write_str("forbidden_plan"),
                 Self::Blocked => f.write_str("blocked"),
@@ -859,6 +805,7 @@ not retry a bad key: fix the key first.
                 Self::QuotaExceeded => f.write_str("quota_exceeded"),
                 Self::Internal => f.write_str("internal"),
                 Self::DocsUnavailable => f.write_str("docs_unavailable"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -867,19 +814,21 @@ not retry a bad key: fix the key first.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "unauthorized" => Ok(Self::Unauthorized),
-                "forbidden_plan" => Ok(Self::ForbiddenPlan),
-                "blocked" => Ok(Self::Blocked),
-                "not_found" => Ok(Self::NotFound),
-                "invalid_request" => Ok(Self::InvalidRequest),
-                "rate_limited" => Ok(Self::RateLimited),
-                "lookup_rate_limited" => Ok(Self::LookupRateLimited),
-                "quota_exceeded" => Ok(Self::QuotaExceeded),
-                "internal" => Ok(Self::Internal),
-                "docs_unavailable" => Ok(Self::DocsUnavailable),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "unauthorized" => Self::Unauthorized,
+                    "forbidden_plan" => Self::ForbiddenPlan,
+                    "blocked" => Self::Blocked,
+                    "not_found" => Self::NotFound,
+                    "invalid_request" => Self::InvalidRequest,
+                    "rate_limited" => Self::RateLimited,
+                    "lookup_rate_limited" => Self::LookupRateLimited,
+                    "quota_exceeded" => Self::QuotaExceeded,
+                    "internal" => Self::Internal,
+                    "docs_unavailable" => Self::DocsUnavailable,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ErrorCode {
@@ -944,41 +893,30 @@ not retry a bad key: fix the key first.
         }
     }
     ///Fee formula.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum FeeFormula {
-        #[serde(rename = "quadratic")]
         Quadratic,
-        #[serde(rename = "complement")]
         Complement,
-        #[serde(rename = "flat_bps")]
         FlatBps,
-        #[serde(rename = "min_price")]
         MinPrice,
-        #[serde(rename = "notional_quadratic")]
         NotionalQuadratic,
-        #[serde(rename = "zero")]
+        CentBucketBps,
         Zero,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for FeeFormula {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Quadratic => f.write_str("quadratic"),
                 Self::Complement => f.write_str("complement"),
                 Self::FlatBps => f.write_str("flat_bps"),
                 Self::MinPrice => f.write_str("min_price"),
                 Self::NotionalQuadratic => f.write_str("notional_quadratic"),
+                Self::CentBucketBps => f.write_str("cent_bucket_bps"),
                 Self::Zero => f.write_str("zero"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -987,15 +925,18 @@ not retry a bad key: fix the key first.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "quadratic" => Ok(Self::Quadratic),
-                "complement" => Ok(Self::Complement),
-                "flat_bps" => Ok(Self::FlatBps),
-                "min_price" => Ok(Self::MinPrice),
-                "notional_quadratic" => Ok(Self::NotionalQuadratic),
-                "zero" => Ok(Self::Zero),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "quadratic" => Self::Quadratic,
+                    "complement" => Self::Complement,
+                    "flat_bps" => Self::FlatBps,
+                    "min_price" => Self::MinPrice,
+                    "notional_quadratic" => Self::NotionalQuadratic,
+                    "cent_bucket_bps" => Self::CentBucketBps,
+                    "zero" => Self::Zero,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for FeeFormula {
@@ -1026,35 +967,24 @@ not retry a bad key: fix the key first.
         }
     }
     ///Rounding mode.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum FeeRounding {
-        #[serde(rename = "none")]
         None,
-        #[serde(rename = "up")]
         Up,
-        #[serde(rename = "down")]
         Down,
-        #[serde(rename = "nearest")]
         Nearest,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for FeeRounding {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::None => f.write_str("none"),
                 Self::Up => f.write_str("up"),
                 Self::Down => f.write_str("down"),
                 Self::Nearest => f.write_str("nearest"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1063,13 +993,15 @@ not retry a bad key: fix the key first.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "none" => Ok(Self::None),
-                "up" => Ok(Self::Up),
-                "down" => Ok(Self::Down),
-                "nearest" => Ok(Self::Nearest),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "none" => Self::None,
+                    "up" => Self::Up,
+                    "down" => Self::Down,
+                    "nearest" => Self::Nearest,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for FeeRounding {
@@ -1133,7 +1065,7 @@ data policy rule can withhold it later, with blocked true.
         pub price: ::std::option::Option<f64>,
         ///Data schema version for this row.
         pub schema_version: ::std::string::String,
-        ///Buy or sell from the taker view.
+        ///Buy or sell from the taker view; unknown when the venue publishes no side for its trades. More values may be added: a client keeps one it does not know as it is.
         pub side: FillSide,
         ///Exact size in venue raw units.
         pub size_raw: i64,
@@ -1154,29 +1086,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///Match leg: maker or taker.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum FillLeg {
-        #[serde(rename = "maker")]
         Maker,
-        #[serde(rename = "taker")]
         Taker,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for FillLeg {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Maker => f.write_str("maker"),
                 Self::Taker => f.write_str("taker"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1185,11 +1108,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "maker" => Ok(Self::Maker),
-                "taker" => Ok(Self::Taker),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "maker" => Self::Maker,
+                    "taker" => Self::Taker,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for FillLeg {
@@ -1220,29 +1145,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///How the trade was matched: clob for an order book match, amm for a trade against an automated market maker pool, where the row is the whole trade with the pool as maker. Rows written before 1.2.0 are clob.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum FillMatchModel {
-        #[serde(rename = "amm")]
         Amm,
-        #[serde(rename = "clob")]
         Clob,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for FillMatchModel {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Amm => f.write_str("amm"),
                 Self::Clob => f.write_str("clob"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1251,11 +1167,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "amm" => Ok(Self::Amm),
-                "clob" => Ok(Self::Clob),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "amm" => Self::Amm,
+                    "clob" => Self::Clob,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for FillMatchModel {
@@ -1274,30 +1192,23 @@ data policy rule can withhold it later, with blocked true.
             value.parse()
         }
     }
-    ///Buy or sell from the taker view.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    ///Buy or sell from the taker view; unknown when the venue publishes no side for its trades. More values may be added: a client keeps one it does not know as it is.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum FillSide {
-        #[serde(rename = "buy")]
         Buy,
-        #[serde(rename = "sell")]
         Sell,
+        Unknown,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for FillSide {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Buy => f.write_str("buy"),
                 Self::Sell => f.write_str("sell"),
+                Self::Unknown => f.write_str("unknown"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1306,11 +1217,14 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "buy" => Ok(Self::Buy),
-                "sell" => Ok(Self::Sell),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "buy" => Self::Buy,
+                    "sell" => Self::Sell,
+                    "unknown" => Self::Unknown,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for FillSide {
@@ -1442,32 +1356,22 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListCandlesRes`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListCandlesRes {
-        #[serde(rename = "1m")]
         X1m,
-        #[serde(rename = "1h")]
         X1h,
-        #[serde(rename = "1d")]
         X1d,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListCandlesRes {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::X1m => f.write_str("1m"),
                 Self::X1h => f.write_str("1h"),
                 Self::X1d => f.write_str("1d"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1476,12 +1380,14 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "1m" => Ok(Self::X1m),
-                "1h" => Ok(Self::X1h),
-                "1d" => Ok(Self::X1d),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "1m" => Self::X1m,
+                    "1h" => Self::X1h,
+                    "1d" => Self::X1d,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListCandlesRes {
@@ -1501,32 +1407,22 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListFillsLeg`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListFillsLeg {
-        #[serde(rename = "maker")]
         Maker,
-        #[serde(rename = "taker")]
         Taker,
-        #[serde(rename = "all")]
         All,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListFillsLeg {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Maker => f.write_str("maker"),
                 Self::Taker => f.write_str("taker"),
                 Self::All => f.write_str("all"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1535,12 +1431,14 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "maker" => Ok(Self::Maker),
-                "taker" => Ok(Self::Taker),
-                "all" => Ok(Self::All),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "maker" => Self::Maker,
+                    "taker" => Self::Taker,
+                    "all" => Self::All,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListFillsLeg {
@@ -1622,29 +1520,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListMarketsOrder`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListMarketsOrder {
-        #[serde(rename = "asc")]
         Asc,
-        #[serde(rename = "desc")]
         Desc,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListMarketsOrder {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Asc => f.write_str("asc"),
                 Self::Desc => f.write_str("desc"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1653,11 +1542,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "asc" => Ok(Self::Asc),
-                "desc" => Ok(Self::Desc),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "asc" => Self::Asc,
+                    "desc" => Self::Desc,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMarketsOrder {
@@ -1739,35 +1630,24 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListMarketsSort`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListMarketsSort {
-        #[serde(rename = "venue")]
         Venue,
-        #[serde(rename = "close_at")]
         CloseAt,
-        #[serde(rename = "updated_at")]
         UpdatedAt,
-        #[serde(rename = "first_seen_at")]
         FirstSeenAt,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListMarketsSort {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Venue => f.write_str("venue"),
                 Self::CloseAt => f.write_str("close_at"),
                 Self::UpdatedAt => f.write_str("updated_at"),
                 Self::FirstSeenAt => f.write_str("first_seen_at"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1776,13 +1656,15 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "venue" => Ok(Self::Venue),
-                "close_at" => Ok(Self::CloseAt),
-                "updated_at" => Ok(Self::UpdatedAt),
-                "first_seen_at" => Ok(Self::FirstSeenAt),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "venue" => Self::Venue,
+                    "close_at" => Self::CloseAt,
+                    "updated_at" => Self::UpdatedAt,
+                    "first_seen_at" => Self::FirstSeenAt,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMarketsSort {
@@ -1807,35 +1689,24 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListMarketsStatusItem`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListMarketsStatusItem {
-        #[serde(rename = "open")]
         Open,
-        #[serde(rename = "closed")]
         Closed,
-        #[serde(rename = "resolved")]
         Resolved,
-        #[serde(rename = "voided")]
         Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListMarketsStatusItem {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Open => f.write_str("open"),
                 Self::Closed => f.write_str("closed"),
                 Self::Resolved => f.write_str("resolved"),
                 Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1844,13 +1715,15 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "open" => Ok(Self::Open),
-                "closed" => Ok(Self::Closed),
-                "resolved" => Ok(Self::Resolved),
-                "voided" => Ok(Self::Voided),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "open" => Self::Open,
+                    "closed" => Self::Closed,
+                    "resolved" => Self::Resolved,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMarketsStatusItem {
@@ -1927,29 +1800,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListMatchedEventsOrder`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListMatchedEventsOrder {
-        #[serde(rename = "asc")]
         Asc,
-        #[serde(rename = "desc")]
         Desc,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListMatchedEventsOrder {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Asc => f.write_str("asc"),
                 Self::Desc => f.write_str("desc"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -1958,11 +1822,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "asc" => Ok(Self::Asc),
-                "desc" => Ok(Self::Desc),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "asc" => Self::Asc,
+                    "desc" => Self::Desc,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMatchedEventsOrder {
@@ -1987,29 +1853,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListMatchedEventsSort`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListMatchedEventsSort {
-        #[serde(rename = "event_id")]
         EventId,
-        #[serde(rename = "published_at")]
         PublishedAt,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListMatchedEventsSort {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::EventId => f.write_str("event_id"),
                 Self::PublishedAt => f.write_str("published_at"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2018,11 +1875,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "event_id" => Ok(Self::EventId),
-                "published_at" => Ok(Self::PublishedAt),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "event_id" => Self::EventId,
+                    "published_at" => Self::PublishedAt,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMatchedEventsSort {
@@ -2047,32 +1906,22 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListMatchedEventsStatus`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListMatchedEventsStatus {
-        #[serde(rename = "approved")]
         Approved,
-        #[serde(rename = "needs_rereview")]
         NeedsRereview,
-        #[serde(rename = "retired")]
         Retired,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListMatchedEventsStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Approved => f.write_str("approved"),
                 Self::NeedsRereview => f.write_str("needs_rereview"),
                 Self::Retired => f.write_str("retired"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2081,12 +1930,14 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "approved" => Ok(Self::Approved),
-                "needs_rereview" => Ok(Self::NeedsRereview),
-                "retired" => Ok(Self::Retired),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "approved" => Self::Approved,
+                    "needs_rereview" => Self::NeedsRereview,
+                    "retired" => Self::Retired,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMatchedEventsStatus {
@@ -2106,29 +1957,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListPairsOrder`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListPairsOrder {
-        #[serde(rename = "asc")]
         Asc,
-        #[serde(rename = "desc")]
         Desc,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListPairsOrder {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Asc => f.write_str("asc"),
                 Self::Desc => f.write_str("desc"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2137,11 +1979,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "asc" => Ok(Self::Asc),
-                "desc" => Ok(Self::Desc),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "asc" => Self::Asc,
+                    "desc" => Self::Desc,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListPairsOrder {
@@ -2166,29 +2010,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListPairsSort`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListPairsSort {
-        #[serde(rename = "event_id")]
         EventId,
-        #[serde(rename = "published_at")]
         PublishedAt,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListPairsSort {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::EventId => f.write_str("event_id"),
                 Self::PublishedAt => f.write_str("published_at"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2197,11 +2032,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "event_id" => Ok(Self::EventId),
-                "published_at" => Ok(Self::PublishedAt),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "event_id" => Self::EventId,
+                    "published_at" => Self::PublishedAt,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListPairsSort {
@@ -2226,32 +2063,22 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListPairsStatus`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListPairsStatus {
-        #[serde(rename = "approved")]
         Approved,
-        #[serde(rename = "needs_rereview")]
         NeedsRereview,
-        #[serde(rename = "retired")]
         Retired,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListPairsStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Approved => f.write_str("approved"),
                 Self::NeedsRereview => f.write_str("needs_rereview"),
                 Self::Retired => f.write_str("retired"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2260,12 +2087,14 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "approved" => Ok(Self::Approved),
-                "needs_rereview" => Ok(Self::NeedsRereview),
-                "retired" => Ok(Self::Retired),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "approved" => Self::Approved,
+                    "needs_rereview" => Self::NeedsRereview,
+                    "retired" => Self::Retired,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListPairsStatus {
@@ -2285,29 +2114,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListResolutionsOrder`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListResolutionsOrder {
-        #[serde(rename = "asc")]
         Asc,
-        #[serde(rename = "desc")]
         Desc,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListResolutionsOrder {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Asc => f.write_str("asc"),
                 Self::Desc => f.write_str("desc"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2316,11 +2136,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "asc" => Ok(Self::Asc),
-                "desc" => Ok(Self::Desc),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "asc" => Self::Asc,
+                    "desc" => Self::Desc,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListResolutionsOrder {
@@ -2345,29 +2167,20 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     ///`ListResolutionsSort`
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ListResolutionsSort {
-        #[serde(rename = "venue")]
         Venue,
-        #[serde(rename = "resolved_at")]
         ResolvedAt,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ListResolutionsSort {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Venue => f.write_str("venue"),
                 Self::ResolvedAt => f.write_str("resolved_at"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2376,11 +2189,13 @@ data policy rule can withhold it later, with blocked true.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "venue" => Ok(Self::Venue),
-                "resolved_at" => Ok(Self::ResolvedAt),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "venue" => Self::Venue,
+                    "resolved_at" => Self::ResolvedAt,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ListResolutionsSort {
@@ -2523,32 +2338,22 @@ event id.
         }
     }
     ///Source that supplied the market text.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum MarketSourceKind {
-        #[serde(rename = "chain")]
         Chain,
-        #[serde(rename = "venue_api")]
         VenueApi,
-        #[serde(rename = "bulk_dataset")]
         BulkDataset,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for MarketSourceKind {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Chain => f.write_str("chain"),
                 Self::VenueApi => f.write_str("venue_api"),
                 Self::BulkDataset => f.write_str("bulk_dataset"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2557,12 +2362,14 @@ event id.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "chain" => Ok(Self::Chain),
-                "venue_api" => Ok(Self::VenueApi),
-                "bulk_dataset" => Ok(Self::BulkDataset),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "chain" => Self::Chain,
+                    "venue_api" => Self::VenueApi,
+                    "bulk_dataset" => Self::BulkDataset,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for MarketSourceKind {
@@ -2582,35 +2389,24 @@ event id.
         }
     }
     ///Life-cycle status of the market.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum MarketStatus {
-        #[serde(rename = "open")]
         Open,
-        #[serde(rename = "closed")]
         Closed,
-        #[serde(rename = "resolved")]
         Resolved,
-        #[serde(rename = "voided")]
         Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for MarketStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Open => f.write_str("open"),
                 Self::Closed => f.write_str("closed"),
                 Self::Resolved => f.write_str("resolved"),
                 Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2619,13 +2415,15 @@ event id.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "open" => Ok(Self::Open),
-                "closed" => Ok(Self::Closed),
-                "resolved" => Ok(Self::Resolved),
-                "voided" => Ok(Self::Voided),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "open" => Self::Open,
+                    "closed" => Self::Closed,
+                    "resolved" => Self::Resolved,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for MarketStatus {
@@ -2654,6 +2452,25 @@ event id.
         pub confidence: f64,
         ///Stable matched event identifier.
         pub event_id: MatchedEventEventId,
+        /**The links between this event's active members, one per two
+members, ordered by a then b (venue, then market id, in byte
+order): one link for two
+members, three for three. Two members the matcher has not
+compared yet have a link whose every flag is null. Empty when
+no link is on record for the event: a retired event. Added in
+schema 1.15.0.
+*/
+        pub links: ::std::vec::Vec<MatchedEventLink>,
+        /**True when this matched event was first published after every
+member market already had its final word (resolved or voided):
+the match was made once the outcomes were known, by historical
+matching or by a late review. False for an event published while
+a member was still open. Set once, at first publication, and
+never moved. A backtest that must not use a match nobody had
+while the markets traded keeps the events where it is false.
+Added in schema 1.17.0.
+*/
+        pub matched_after_resolution: bool,
         ///Member markets, at least two.
         pub members: ::std::vec::Vec<MatchedEventMember>,
         ///Version of the matching method used for this matched event.
@@ -2672,7 +2489,7 @@ time of that approval.
         pub question_canonical: ::std::string::String,
         ///True only if all active members resolve identically.
         pub resolution_equal: bool,
-        ///Source text the event resolves on.
+        ///The source the event resolves on, in a member's own words from its question or rules, as the matcher read them. It is the source named by the member question_canonical was first written from, or, when that member names none, by the first other active member that does. When members name different sources, rule_note and rule_variant_notes say so. Null when no member names one, or when no member whose question and rules_text the data policy ships for this request states those words.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub resolution_source: ::std::option::Option<::std::string::String>,
         ///Expected resolution time, UTC.
@@ -2682,7 +2499,11 @@ time of that approval.
         >,
         ///Time of the review decision, UTC.
         pub reviewed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        ///Name or id of the reviewer who approved this matched event.
+        /**Who approved this matched event: auto: and the policy version when it
+was published automatically, agent: and a model's name when a
+reviewing model approved it, or skewtape review when a person did.
+It names the role, never the person.
+*/
         pub reviewer: ::std::string::String,
         /**The matcher's notes on this event: for each link between its
 members, the code comparison's result and flags; the judge's
@@ -2764,6 +2585,68 @@ plans, which do not include the notes.
                 })
         }
     }
+    /**One link of a matched event: two of its active members and what the
+two markets agree on, as ten flags. A flag is true when nothing found
+differs on that aspect. It is false when a difference is stated on
+it: one of the matcher's models names it, with quotes the matcher
+checked word for word, or an exact check of code finds one (the two
+deadlines, the two thresholds' numbers after unit conversion, the
+numbers of outcomes). It is null when it is not known: the code
+could not compare the aspect, the two markets word it differently
+and no model settles it, or the answer that would say is not there.
+The code's reading of words alone (two subjects, measures, sources
+or comparators that read differently) never makes a flag false. An
+aspect neither market has is true (two markets with no threshold do
+not differ in threshold). The flags are derived by code
+from what the matcher stored when it compared the two markets. They
+describe the link: resolution_equal, confidence and membership do
+not read them, and a flag can be false on an event that resolves
+equally.
+*/
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct MatchedEventLink {
+        ///Key (venue:market_id) of one of the two members, the first of the two by venue then market id, in byte order.
+        pub a: ::std::string::String,
+        ///Key (venue:market_id) of the other member.
+        pub b: ::std::string::String,
+        ///Version of the rule that derived this link's flags. A change to a flag's rule raises it and every link is derived again, so two snapshots of the data show when the derivation changed.
+        pub flags_version: ::std::num::NonZeroU32,
+        ///The same comparison, directly or as exact complements (above against at or below, the outcome maps crossed). Two comparators that read as two comparisons (above against at or above) are never false on that reading alone. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_comparator: ::std::option::Option<bool>,
+        ///The two deadlines are written on one calendar day, each in its own time zone. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_day: ::std::option::Option<bool>,
+        ///The same quantity is read: a close on both, not a close against a daily high. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_measure: ::std::option::Option<bool>,
+        ///No difference outside the nine aspects of the other flags, and none a model names in how the deadline is written where the two deadlines are one instant. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_other_terms: ::std::option::Option<bool>,
+        ///The same outcomes, mapped one to one. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_outcomes: ::std::option::Option<bool>,
+        ///The same settlement source. Two source names that differ in words are never false on that reading alone. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_source: ::std::option::Option<bool>,
+        ///The same thing is asked about. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_subject: ::std::option::Option<bool>,
+        ///The same number after unit conversion. True when neither market has a threshold. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_threshold: ::std::option::Option<bool>,
+        ///The two deadlines are one instant, at most one minute apart. Where both deadlines are known as instants, the instants alone decide it. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_time: ::std::option::Option<bool>,
+        ///The same rules for voiding or refunding. Null when not known.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub same_void_rules: ::std::option::Option<bool>,
+    }
+    impl MatchedEventLink {
+        pub fn builder() -> builder::MatchedEventLink {
+            Default::default()
+        }
+    }
     ///`MatchedEventList`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct MatchedEventList {
@@ -2820,29 +2703,20 @@ fields are never withheld.
         }
     }
     ///Whether this member participates in confidence and resolution_equal.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum MatchedEventMemberStatus {
-        #[serde(rename = "active")]
         Active,
-        #[serde(rename = "inactive")]
         Inactive,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for MatchedEventMemberStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Active => f.write_str("active"),
                 Self::Inactive => f.write_str("inactive"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2851,11 +2725,13 @@ fields are never withheld.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "active" => Ok(Self::Active),
-                "inactive" => Ok(Self::Inactive),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "active" => Self::Active,
+                    "inactive" => Self::Inactive,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for MatchedEventMemberStatus {
@@ -2875,32 +2751,22 @@ fields are never withheld.
         }
     }
     ///Review status of the matched event.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum MatchedEventStatus {
-        #[serde(rename = "approved")]
         Approved,
-        #[serde(rename = "needs_rereview")]
         NeedsRereview,
-        #[serde(rename = "retired")]
         Retired,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for MatchedEventStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Approved => f.write_str("approved"),
                 Self::NeedsRereview => f.write_str("needs_rereview"),
                 Self::Retired => f.write_str("retired"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -2909,12 +2775,14 @@ fields are never withheld.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "approved" => Ok(Self::Approved),
-                "needs_rereview" => Ok(Self::NeedsRereview),
-                "retired" => Ok(Self::Retired),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "approved" => Self::Approved,
+                    "needs_rereview" => Self::NeedsRereview,
+                    "retired" => Self::Retired,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for MatchedEventStatus {
@@ -2975,6 +2843,21 @@ page. Pass it as the cursor query parameter.
     pub struct Pair {
         ///Match confidence from 0 to 1.
         pub confidence: f64,
+        /**The link between the two members, with its ten flags. Empty
+when no link is on record for the event: a retired event. Added
+in schema 1.15.0.
+*/
+        pub links: ::std::vec::Vec<MatchedEventLink>,
+        /**True when this matched event was first published after every
+member market already had its final word (resolved or voided):
+the match was made once the outcomes were known, by historical
+matching or by a late review. False for an event published while
+a member was still open. Set once, at first publication, and
+never moved. A backtest that must not use a match nobody had
+while the markets traded keeps the events where it is false.
+Added in schema 1.17.0.
+*/
+        pub matched_after_resolution: bool,
         ///The two active member markets.
         pub members: [PairMember; 2usize],
         ///Version of the matching method used for this pair.
@@ -2997,7 +2880,11 @@ time of that approval.
         pub resolution_equal: bool,
         ///Time of the review decision, UTC.
         pub reviewed_at: ::chrono::DateTime<::chrono::offset::Utc>,
-        ///Name or id of the reviewer who approved this pair.
+        /**Who approved this pair: auto: and the policy version when it
+was published automatically, agent: and a model's name when a
+reviewing model approved it, or skewtape review when a person did.
+It names the role, never the person.
+*/
         pub reviewer: ::std::string::String,
         /**The matcher's notes on this event: for each link between its
 members, the code comparison's result and flags; the judge's
@@ -3063,32 +2950,22 @@ block_reason_code says why.
         }
     }
     ///Pair status.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum PairStatus {
-        #[serde(rename = "approved")]
         Approved,
-        #[serde(rename = "needs_rereview")]
         NeedsRereview,
-        #[serde(rename = "retired")]
         Retired,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for PairStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Approved => f.write_str("approved"),
                 Self::NeedsRereview => f.write_str("needs_rereview"),
                 Self::Retired => f.write_str("retired"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3097,12 +2974,14 @@ block_reason_code says why.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "approved" => Ok(Self::Approved),
-                "needs_rereview" => Ok(Self::NeedsRereview),
-                "retired" => Ok(Self::Retired),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "approved" => Self::Approved,
+                    "needs_rereview" => Self::NeedsRereview,
+                    "retired" => Self::Retired,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for PairStatus {
@@ -3124,35 +3003,24 @@ block_reason_code says why.
     /**Plan id: free, history, builder or pro. The dashboard shows each
 plan's name and what it includes.
 */
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum PlanId {
-        #[serde(rename = "free")]
         Free,
-        #[serde(rename = "history")]
         History,
-        #[serde(rename = "builder")]
         Builder,
-        #[serde(rename = "pro")]
         Pro,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for PlanId {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Free => f.write_str("free"),
                 Self::History => f.write_str("history"),
                 Self::Builder => f.write_str("builder"),
                 Self::Pro => f.write_str("pro"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3161,13 +3029,15 @@ plan's name and what it includes.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "free" => Ok(Self::Free),
-                "history" => Ok(Self::History),
-                "builder" => Ok(Self::Builder),
-                "pro" => Ok(Self::Pro),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "free" => Self::Free,
+                    "history" => Self::History,
+                    "builder" => Self::Builder,
+                    "pro" => Self::Pro,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for PlanId {
@@ -3362,29 +3232,20 @@ levels: on the order's totals (order: Polymarket's taker fill
 carries the whole order) or on each level's fill, rounded each
 (level: Kalshi rounds each trade).
 */
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum QuoteContextMemberFeePer {
-        #[serde(rename = "order")]
         Order,
-        #[serde(rename = "level")]
         Level,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for QuoteContextMemberFeePer {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Order => f.write_str("order"),
                 Self::Level => f.write_str("level"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3393,11 +3254,13 @@ carries the whole order) or on each level's fill, rounded each
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "order" => Ok(Self::Order),
-                "level" => Ok(Self::Level),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "order" => Self::Order,
+                    "level" => Self::Level,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for QuoteContextMemberFeePer {
@@ -3422,35 +3285,24 @@ masked: the data policy withholds the fee category, which a fee
 row would give back. blocked: the member is blocked. Only ok
 carries a fee; sk.quote counts no fee for the others and says so.
 */
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum QuoteContextMemberFeeStatus {
-        #[serde(rename = "ok")]
         Ok,
-        #[serde(rename = "no_row")]
         NoRow,
-        #[serde(rename = "masked")]
         Masked,
-        #[serde(rename = "blocked")]
         Blocked,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for QuoteContextMemberFeeStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Ok => f.write_str("ok"),
                 Self::NoRow => f.write_str("no_row"),
                 Self::Masked => f.write_str("masked"),
                 Self::Blocked => f.write_str("blocked"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3459,13 +3311,15 @@ carries a fee; sk.quote counts no fee for the others and says so.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "ok" => Ok(Self::Ok),
-                "no_row" => Ok(Self::NoRow),
-                "masked" => Ok(Self::Masked),
-                "blocked" => Ok(Self::Blocked),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "ok" => Self::Ok,
+                    "no_row" => Self::NoRow,
+                    "masked" => Self::Masked,
+                    "blocked" => Self::Blocked,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for QuoteContextMemberFeeStatus {
@@ -3512,7 +3366,13 @@ carries a fee; sk.quote counts no fee for the others and says so.
         ///Transaction hash or API reference for this event.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub source_ref: ::std::option::Option<::std::string::String>,
-        ///Source text that explains the resolution step.
+        /**Text the venue gives on this step: Kalshi's market rules; on
+Limitless, Myriad, Opinion, Polymarket and predict.fun, whose steps
+carry no text of their own, the market's rules as skewtape stored
+them; on Polymarket US the settlement price it read; on Hyperliquid
+its settlement details. Null where there is none, and where the
+data policy withholds the venue's rules_text for your request.
+*/
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub source_text: ::std::option::Option<::std::string::String>,
         ///Venue key that owns this market.
@@ -3524,37 +3384,22 @@ carries a fee; sk.quote counts no fee for the others and says so.
         }
     }
     ///Resolution step.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ResolutionEventType {
-        #[serde(rename = "pending")]
         Pending,
-        #[serde(rename = "proposed")]
         Proposed,
-        #[serde(rename = "disputed")]
         Disputed,
-        #[serde(rename = "reset")]
         Reset,
-        #[serde(rename = "resolved")]
         Resolved,
-        #[serde(rename = "reversed")]
         Reversed,
-        #[serde(rename = "voided")]
         Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ResolutionEventType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Pending => f.write_str("pending"),
                 Self::Proposed => f.write_str("proposed"),
                 Self::Disputed => f.write_str("disputed"),
@@ -3562,6 +3407,7 @@ carries a fee; sk.quote counts no fee for the others and says so.
                 Self::Resolved => f.write_str("resolved"),
                 Self::Reversed => f.write_str("reversed"),
                 Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3570,16 +3416,18 @@ carries a fee; sk.quote counts no fee for the others and says so.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "pending" => Ok(Self::Pending),
-                "proposed" => Ok(Self::Proposed),
-                "disputed" => Ok(Self::Disputed),
-                "reset" => Ok(Self::Reset),
-                "resolved" => Ok(Self::Resolved),
-                "reversed" => Ok(Self::Reversed),
-                "voided" => Ok(Self::Voided),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "pending" => Self::Pending,
+                    "proposed" => Self::Proposed,
+                    "disputed" => Self::Disputed,
+                    "reset" => Self::Reset,
+                    "resolved" => Self::Resolved,
+                    "reversed" => Self::Reversed,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ResolutionEventType {
@@ -3610,32 +3458,22 @@ carries a fee; sk.quote counts no fee for the others and says so.
         }
     }
     ///Source of this event.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum ResolutionSourceKind {
-        #[serde(rename = "chain")]
         Chain,
-        #[serde(rename = "venue_api")]
         VenueApi,
-        #[serde(rename = "bulk_dataset")]
         BulkDataset,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for ResolutionSourceKind {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Chain => f.write_str("chain"),
                 Self::VenueApi => f.write_str("venue_api"),
                 Self::BulkDataset => f.write_str("bulk_dataset"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3644,12 +3482,14 @@ carries a fee; sk.quote counts no fee for the others and says so.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "chain" => Ok(Self::Chain),
-                "venue_api" => Ok(Self::VenueApi),
-                "bulk_dataset" => Ok(Self::BulkDataset),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "chain" => Self::Chain,
+                    "venue_api" => Self::VenueApi,
+                    "bulk_dataset" => Self::BulkDataset,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for ResolutionSourceKind {
@@ -3737,32 +3577,22 @@ https://docs.skewtape.com/rights.
         }
     }
     ///Data kind.
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum VenueKindRightsKind {
-        #[serde(rename = "markets")]
         Markets,
-        #[serde(rename = "trades")]
         Trades,
-        #[serde(rename = "resolutions")]
         Resolutions,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for VenueKindRightsKind {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Markets => f.write_str("markets"),
                 Self::Trades => f.write_str("trades"),
                 Self::Resolutions => f.write_str("resolutions"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3771,12 +3601,14 @@ https://docs.skewtape.com/rights.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "markets" => Ok(Self::Markets),
-                "trades" => Ok(Self::Trades),
-                "resolutions" => Ok(Self::Resolutions),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "markets" => Self::Markets,
+                    "trades" => Self::Trades,
+                    "resolutions" => Self::Resolutions,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for VenueKindRightsKind {
@@ -3804,32 +3636,22 @@ block_reason_code, or by leaving the venue's rows out. A venue can
 show raw here and be blocked for every request. See
 https://docs.skewtape.com/rights.
 */
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd
-    )]
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
     pub enum VenueKindRightsRights {
-        #[serde(rename = "raw")]
         Raw,
-        #[serde(rename = "derived_only")]
         DerivedOnly,
-        #[serde(rename = "none")]
         None,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
     }
     impl ::std::fmt::Display for VenueKindRightsRights {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
+            match self {
                 Self::Raw => f.write_str("raw"),
                 Self::DerivedOnly => f.write_str("derived_only"),
                 Self::None => f.write_str("none"),
+                Self::Unrecognized(value) => f.write_str(value),
             }
         }
     }
@@ -3838,12 +3660,14 @@ https://docs.skewtape.com/rights.
         fn from_str(
             value: &str,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "raw" => Ok(Self::Raw),
-                "derived_only" => Ok(Self::DerivedOnly),
-                "none" => Ok(Self::None),
-                _ => Err("invalid value".into()),
-            }
+            Ok(
+                match value {
+                    "raw" => Self::Raw,
+                    "derived_only" => Self::DerivedOnly,
+                    "none" => Self::None,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
         }
     }
     impl ::std::convert::TryFrom<&str> for VenueKindRightsRights {
@@ -6528,6 +6352,11 @@ planned.
                 super::MatchedEventEventId,
                 ::std::string::String,
             >,
+            links: ::std::result::Result<
+                ::std::vec::Vec<super::MatchedEventLink>,
+                ::std::string::String,
+            >,
+            matched_after_resolution: ::std::result::Result<bool, ::std::string::String>,
             members: ::std::result::Result<
                 ::std::vec::Vec<super::MatchedEventMember>,
                 ::std::string::String,
@@ -6588,6 +6417,10 @@ planned.
                     category: Ok(Default::default()),
                     confidence: Err("no value supplied for confidence".to_string()),
                     event_id: Err("no value supplied for event_id".to_string()),
+                    links: Err("no value supplied for links".to_string()),
+                    matched_after_resolution: Err(
+                        "no value supplied for matched_after_resolution".to_string(),
+                    ),
                     members: Err("no value supplied for members".to_string()),
                     method_version: Err(
                         "no value supplied for method_version".to_string(),
@@ -6647,6 +6480,32 @@ planned.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for event_id: {e}")
+                    });
+                self
+            }
+            pub fn links<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::MatchedEventLink>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.links = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for links: {e}")
+                    });
+                self
+            }
+            pub fn matched_after_resolution<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.matched_after_resolution = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for matched_after_resolution: {e}"
+                        )
                     });
                 self
             }
@@ -6844,6 +6703,8 @@ planned.
                     category: value.category?,
                     confidence: value.confidence?,
                     event_id: value.event_id?,
+                    links: value.links?,
+                    matched_after_resolution: value.matched_after_resolution?,
                     members: value.members?,
                     method_version: value.method_version?,
                     published_at: value.published_at?,
@@ -6867,6 +6728,8 @@ planned.
                     category: Ok(value.category),
                     confidence: Ok(value.confidence),
                     event_id: Ok(value.event_id),
+                    links: Ok(value.links),
+                    matched_after_resolution: Ok(value.matched_after_resolution),
                     members: Ok(value.members),
                     method_version: Ok(value.method_version),
                     published_at: Ok(value.published_at),
@@ -6881,6 +6744,289 @@ planned.
                     schema_version: Ok(value.schema_version),
                     status: Ok(value.status),
                     updated_at: Ok(value.updated_at),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct MatchedEventLink {
+            a: ::std::result::Result<::std::string::String, ::std::string::String>,
+            b: ::std::result::Result<::std::string::String, ::std::string::String>,
+            flags_version: ::std::result::Result<
+                ::std::num::NonZeroU32,
+                ::std::string::String,
+            >,
+            same_comparator: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_day: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_measure: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_other_terms: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_outcomes: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_source: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_subject: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_threshold: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_time: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            same_void_rules: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for MatchedEventLink {
+            fn default() -> Self {
+                Self {
+                    a: Err("no value supplied for a".to_string()),
+                    b: Err("no value supplied for b".to_string()),
+                    flags_version: Err(
+                        "no value supplied for flags_version".to_string(),
+                    ),
+                    same_comparator: Err(
+                        "no value supplied for same_comparator".to_string(),
+                    ),
+                    same_day: Err("no value supplied for same_day".to_string()),
+                    same_measure: Err("no value supplied for same_measure".to_string()),
+                    same_other_terms: Err(
+                        "no value supplied for same_other_terms".to_string(),
+                    ),
+                    same_outcomes: Err(
+                        "no value supplied for same_outcomes".to_string(),
+                    ),
+                    same_source: Err("no value supplied for same_source".to_string()),
+                    same_subject: Err("no value supplied for same_subject".to_string()),
+                    same_threshold: Err(
+                        "no value supplied for same_threshold".to_string(),
+                    ),
+                    same_time: Err("no value supplied for same_time".to_string()),
+                    same_void_rules: Err(
+                        "no value supplied for same_void_rules".to_string(),
+                    ),
+                }
+            }
+        }
+        impl MatchedEventLink {
+            pub fn a<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.a = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for a: {e}"));
+                self
+            }
+            pub fn b<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.b = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for b: {e}"));
+                self
+            }
+            pub fn flags_version<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::num::NonZeroU32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.flags_version = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for flags_version: {e}")
+                    });
+                self
+            }
+            pub fn same_comparator<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_comparator = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for same_comparator: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn same_day<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_day = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for same_day: {e}")
+                    });
+                self
+            }
+            pub fn same_measure<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_measure = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for same_measure: {e}")
+                    });
+                self
+            }
+            pub fn same_other_terms<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_other_terms = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for same_other_terms: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn same_outcomes<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_outcomes = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for same_outcomes: {e}")
+                    });
+                self
+            }
+            pub fn same_source<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_source = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for same_source: {e}")
+                    });
+                self
+            }
+            pub fn same_subject<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_subject = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for same_subject: {e}")
+                    });
+                self
+            }
+            pub fn same_threshold<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_threshold = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for same_threshold: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn same_time<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_time = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for same_time: {e}")
+                    });
+                self
+            }
+            pub fn same_void_rules<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.same_void_rules = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for same_void_rules: {e}"
+                        )
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<MatchedEventLink> for super::MatchedEventLink {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: MatchedEventLink,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    a: value.a?,
+                    b: value.b?,
+                    flags_version: value.flags_version?,
+                    same_comparator: value.same_comparator?,
+                    same_day: value.same_day?,
+                    same_measure: value.same_measure?,
+                    same_other_terms: value.same_other_terms?,
+                    same_outcomes: value.same_outcomes?,
+                    same_source: value.same_source?,
+                    same_subject: value.same_subject?,
+                    same_threshold: value.same_threshold?,
+                    same_time: value.same_time?,
+                    same_void_rules: value.same_void_rules?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::MatchedEventLink> for MatchedEventLink {
+            fn from(value: super::MatchedEventLink) -> Self {
+                Self {
+                    a: Ok(value.a),
+                    b: Ok(value.b),
+                    flags_version: Ok(value.flags_version),
+                    same_comparator: Ok(value.same_comparator),
+                    same_day: Ok(value.same_day),
+                    same_measure: Ok(value.same_measure),
+                    same_other_terms: Ok(value.same_other_terms),
+                    same_outcomes: Ok(value.same_outcomes),
+                    same_source: Ok(value.same_source),
+                    same_subject: Ok(value.same_subject),
+                    same_threshold: Ok(value.same_threshold),
+                    same_time: Ok(value.same_time),
+                    same_void_rules: Ok(value.same_void_rules),
                 }
             }
         }
@@ -7259,6 +7405,11 @@ planned.
         #[derive(Clone, Debug)]
         pub struct Pair {
             confidence: ::std::result::Result<f64, ::std::string::String>,
+            links: ::std::result::Result<
+                ::std::vec::Vec<super::MatchedEventLink>,
+                ::std::string::String,
+            >,
+            matched_after_resolution: ::std::result::Result<bool, ::std::string::String>,
             members: ::std::result::Result<
                 [super::PairMember; 2usize],
                 ::std::string::String,
@@ -7303,6 +7454,10 @@ planned.
             fn default() -> Self {
                 Self {
                     confidence: Err("no value supplied for confidence".to_string()),
+                    links: Err("no value supplied for links".to_string()),
+                    matched_after_resolution: Err(
+                        "no value supplied for matched_after_resolution".to_string(),
+                    ),
                     members: Err("no value supplied for members".to_string()),
                     method_version: Err(
                         "no value supplied for method_version".to_string(),
@@ -7334,6 +7489,32 @@ planned.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for confidence: {e}")
+                    });
+                self
+            }
+            pub fn links<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::MatchedEventLink>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.links = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for links: {e}")
+                    });
+                self
+            }
+            pub fn matched_after_resolution<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.matched_after_resolution = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for matched_after_resolution: {e}"
+                        )
                     });
                 self
             }
@@ -7499,6 +7680,8 @@ planned.
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
                     confidence: value.confidence?,
+                    links: value.links?,
+                    matched_after_resolution: value.matched_after_resolution?,
                     members: value.members?,
                     method_version: value.method_version?,
                     pair_id: value.pair_id?,
@@ -7518,6 +7701,8 @@ planned.
             fn from(value: super::Pair) -> Self {
                 Self {
                     confidence: Ok(value.confidence),
+                    links: Ok(value.links),
+                    matched_after_resolution: Ok(value.matched_after_resolution),
                     members: Ok(value.members),
                     method_version: Ok(value.method_version),
                     pair_id: Ok(value.pair_id),
@@ -9037,6 +9222,834 @@ planned.
             }
         }
     }
+    impl ::serde::Serialize for AvailabilityDefault {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityDefault {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for AvailabilityFeature {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityFeature {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for AvailabilityRuleCountriesString {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityRuleCountriesString {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for AvailabilityRuleEffect {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AvailabilityRuleEffect {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for CandleRes {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for CandleRes {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ErrorCode {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ErrorCode {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for FeeFormula {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for FeeFormula {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for FeeRounding {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for FeeRounding {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for FillLeg {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for FillLeg {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for FillMatchModel {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for FillMatchModel {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for FillSide {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for FillSide {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListCandlesRes {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListCandlesRes {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListFillsLeg {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListFillsLeg {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListMarketsOrder {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMarketsOrder {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListMarketsSort {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMarketsSort {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListMarketsStatusItem {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMarketsStatusItem {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListMatchedEventsOrder {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMatchedEventsOrder {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListMatchedEventsSort {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMatchedEventsSort {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListMatchedEventsStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMatchedEventsStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListPairsOrder {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListPairsOrder {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListPairsSort {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListPairsSort {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListPairsStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListPairsStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListResolutionsOrder {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListResolutionsOrder {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ListResolutionsSort {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListResolutionsSort {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for MarketSourceKind {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for MarketSourceKind {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for MarketStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for MarketStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for MatchedEventMemberStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for MatchedEventMemberStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for MatchedEventStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for MatchedEventStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PairStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PairStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PlanId {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PlanId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for QuoteContextMemberFeePer {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for QuoteContextMemberFeePer {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for QuoteContextMemberFeeStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for QuoteContextMemberFeeStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ResolutionEventType {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ResolutionEventType {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ResolutionSourceKind {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ResolutionSourceKind {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueKindRightsKind {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueKindRightsKind {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueKindRightsRights {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueKindRightsRights {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
 }
 #[derive(Clone, Debug)]
 /**Client for skewtape API
@@ -9182,8 +10195,9 @@ alone, or venue alone. from is inclusive and clamped to the plan's
 history; to is exclusive and must be after from. With venue alone,
 from and to are at most 7 days apart. Candles count each trade once
 (an order book match's maker legs, a market maker trade's one row)
-and arrive within an hour of the end of the UTC hour that holds their
-bucket; a candle whose bucket has not ended is not served. event_id
+and usually arrive within an hour of the end of the UTC hour that
+holds their bucket, later when a venue's trades are read late; a
+candle whose bucket has not ended is not served. event_id
 resolves an approved matched event
 the caller can see and reads its active members only; members outside
 the plan's candle venues are left out, and members whose venue the
@@ -9580,6 +10594,19 @@ in both orders. Filters: min_confidence, resolution_equal, venue (any
 active member), status. Free and History keep events whose resolves_at
 is null or at most 30 days in the past. Plans see status approved
 only.
+Link flags: each event carries links, one per two active members,
+with ten flags that say what the two markets agree on (same_subject,
+same_measure, same_comparator, same_threshold, same_day, same_time,
+same_source, same_outcomes, same_void_rules, same_other_terms). Each
+flag is also a filter, and any mix of them must all hold: true keeps
+the events whose every link has the flag true, false those with at
+least one link where it is false. An event where the flag is null
+(not known) on a link, and false on none, matches neither true nor
+false, and an event with no link on record matches neither.
+matched_after_resolution says whether an event was first published
+after every member market already had its final word: historical
+matching makes such events, and a late review can. It is also a
+filter.
 
 
 Sends a `GET` request to `/v1/matched_events`
@@ -9593,11 +10620,66 @@ no detail.
 - `limit`: Page size. Default 100, maximum 1,000. It may change from one page
 to the next; the cursor does not depend on it.
 
+- `matched_after_resolution`: true keeps the matched events first published after every member
+market already had its final word (resolved or voided); false keeps
+those published while a member was still open. A backtest that must
+not use a match nobody had while the markets traded passes false.
+
 - `min_confidence`: Minimum overall confidence (inclusive).
 - `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
 Rows with no value for the sort come last in both orders.
 
 - `resolution_equal`: Keep only events whose members all settle the same way (true), or only those that do not (false).
+- `same_comparator`: Link flag filter. true keeps the matched events whose every link has
+same_comparator true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same comparison, directly or as exact complements (above against at or below, the outcome maps crossed). Two comparators that read as two comparisons (above against at or above) are never false on that reading alone.
+
+- `same_day`: Link flag filter. true keeps the matched events whose every link has
+same_day true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The two deadlines are written on one calendar day, each in its own time zone.
+
+- `same_measure`: Link flag filter. true keeps the matched events whose every link has
+same_measure true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same quantity is read: a close on both, not a close against a daily high.
+
+- `same_other_terms`: Link flag filter. true keeps the matched events whose every link has
+same_other_terms true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: No difference outside the nine aspects of the other flags, and none a model names in how the deadline is written where the two deadlines are one instant.
+
+- `same_outcomes`: Link flag filter. true keeps the matched events whose every link has
+same_outcomes true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same outcomes, mapped one to one.
+
+- `same_source`: Link flag filter. true keeps the matched events whose every link has
+same_source true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same settlement source. Two source names that differ in words are never false on that reading alone.
+
+- `same_subject`: Link flag filter. true keeps the matched events whose every link has
+same_subject true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same thing is asked about.
+
+- `same_threshold`: Link flag filter. true keeps the matched events whose every link has
+same_threshold true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same number after unit conversion. True when neither market has a threshold.
+
+- `same_time`: Link flag filter. true keeps the matched events whose every link has
+same_time true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The two deadlines are one instant, at most one minute apart. Where both deadlines are known as instants, the instants alone decide it.
+
+- `same_void_rules`: Link flag filter. true keeps the matched events whose every link has
+same_void_rules true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same rules for voiding or refunding.
+
 - `sort`: event_id (the default) orders by event_id; published_at orders by
 the time the matched event was first published, ties broken by
 event_id.
@@ -9608,9 +10690,20 @@ event_id.
 let response = client.list_matched_events()
     .cursor(cursor)
     .limit(limit)
+    .matched_after_resolution(matched_after_resolution)
     .min_confidence(min_confidence)
     .order(order)
     .resolution_equal(resolution_equal)
+    .same_comparator(same_comparator)
+    .same_day(same_day)
+    .same_measure(same_measure)
+    .same_other_terms(same_other_terms)
+    .same_outcomes(same_outcomes)
+    .same_source(same_source)
+    .same_subject(same_subject)
+    .same_threshold(same_threshold)
+    .same_time(same_time)
+    .same_void_rules(same_void_rules)
     .sort(sort)
     .status(status)
     .venue(venue)
@@ -9654,11 +10747,66 @@ no detail.
 - `limit`: Page size. Default 100, maximum 1,000. It may change from one page
 to the next; the cursor does not depend on it.
 
+- `matched_after_resolution`: true keeps the matched events first published after every member
+market already had its final word (resolved or voided); false keeps
+those published while a member was still open. A backtest that must
+not use a match nobody had while the markets traded passes false.
+
 - `min_confidence`
 - `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
 Rows with no value for the sort come last in both orders.
 
 - `resolution_equal`
+- `same_comparator`: Link flag filter. true keeps the matched events whose every link has
+same_comparator true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same comparison, directly or as exact complements (above against at or below, the outcome maps crossed). Two comparators that read as two comparisons (above against at or above) are never false on that reading alone.
+
+- `same_day`: Link flag filter. true keeps the matched events whose every link has
+same_day true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The two deadlines are written on one calendar day, each in its own time zone.
+
+- `same_measure`: Link flag filter. true keeps the matched events whose every link has
+same_measure true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same quantity is read: a close on both, not a close against a daily high.
+
+- `same_other_terms`: Link flag filter. true keeps the matched events whose every link has
+same_other_terms true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: No difference outside the nine aspects of the other flags, and none a model names in how the deadline is written where the two deadlines are one instant.
+
+- `same_outcomes`: Link flag filter. true keeps the matched events whose every link has
+same_outcomes true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same outcomes, mapped one to one.
+
+- `same_source`: Link flag filter. true keeps the matched events whose every link has
+same_source true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same settlement source. Two source names that differ in words are never false on that reading alone.
+
+- `same_subject`: Link flag filter. true keeps the matched events whose every link has
+same_subject true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same thing is asked about.
+
+- `same_threshold`: Link flag filter. true keeps the matched events whose every link has
+same_threshold true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same number after unit conversion. True when neither market has a threshold.
+
+- `same_time`: Link flag filter. true keeps the matched events whose every link has
+same_time true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The two deadlines are one instant, at most one minute apart. Where both deadlines are known as instants, the instants alone decide it.
+
+- `same_void_rules`: Link flag filter. true keeps the matched events whose every link has
+same_void_rules true; false keeps those with at least one link where it
+is false. An event where it is null on a link and false on none is
+in neither, and so is an event with no link on record. The flag: The same rules for voiding or refunding.
+
 - `sort`: event_id (the default) orders by event_id; published_at orders by
 the time the matched event was first published, ties broken by
 event_id.
@@ -9669,9 +10817,20 @@ event_id.
 let response = client.list_pairs()
     .cursor(cursor)
     .limit(limit)
+    .matched_after_resolution(matched_after_resolution)
     .min_confidence(min_confidence)
     .order(order)
     .resolution_equal(resolution_equal)
+    .same_comparator(same_comparator)
+    .same_day(same_day)
+    .same_measure(same_measure)
+    .same_other_terms(same_other_terms)
+    .same_outcomes(same_outcomes)
+    .same_source(same_source)
+    .same_subject(same_subject)
+    .same_threshold(same_threshold)
+    .same_time(same_time)
+    .same_void_rules(same_void_rules)
     .sort(sort)
     .status(status)
     .venue(venue)
@@ -11251,9 +12410,20 @@ pub mod builder {
         client: &'a super::Client,
         cursor: Result<Option<::std::string::String>, String>,
         limit: Result<Option<::std::num::NonZeroU64>, String>,
+        matched_after_resolution: Result<Option<bool>, String>,
         min_confidence: Result<Option<f64>, String>,
         order: Result<Option<types::ListMatchedEventsOrder>, String>,
         resolution_equal: Result<Option<bool>, String>,
+        same_comparator: Result<Option<bool>, String>,
+        same_day: Result<Option<bool>, String>,
+        same_measure: Result<Option<bool>, String>,
+        same_other_terms: Result<Option<bool>, String>,
+        same_outcomes: Result<Option<bool>, String>,
+        same_source: Result<Option<bool>, String>,
+        same_subject: Result<Option<bool>, String>,
+        same_threshold: Result<Option<bool>, String>,
+        same_time: Result<Option<bool>, String>,
+        same_void_rules: Result<Option<bool>, String>,
         sort: Result<Option<types::ListMatchedEventsSort>, String>,
         status: Result<Option<types::ListMatchedEventsStatus>, String>,
         venue: Result<Option<::std::string::String>, String>,
@@ -11264,9 +12434,20 @@ pub mod builder {
                 client: client,
                 cursor: Ok(None),
                 limit: Ok(None),
+                matched_after_resolution: Ok(None),
                 min_confidence: Ok(None),
                 order: Ok(None),
                 resolution_equal: Ok(None),
+                same_comparator: Ok(None),
+                same_day: Ok(None),
+                same_measure: Ok(None),
+                same_other_terms: Ok(None),
+                same_outcomes: Ok(None),
+                same_source: Ok(None),
+                same_subject: Ok(None),
+                same_threshold: Ok(None),
+                same_time: Ok(None),
+                same_void_rules: Ok(None),
                 sort: Ok(None),
                 status: Ok(None),
                 venue: Ok(None),
@@ -11294,6 +12475,19 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `:: std :: num :: NonZeroU64` for limit failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn matched_after_resolution<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.matched_after_resolution = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for matched_after_resolution failed"
                         .to_string()
                 });
             self
@@ -11331,6 +12525,116 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `bool` for resolution_equal failed".to_string()
+                });
+            self
+        }
+        pub fn same_comparator<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_comparator = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_comparator failed".to_string()
+                });
+            self
+        }
+        pub fn same_day<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_day = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_day failed".to_string());
+            self
+        }
+        pub fn same_measure<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_measure = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_measure failed".to_string());
+            self
+        }
+        pub fn same_other_terms<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_other_terms = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_other_terms failed".to_string()
+                });
+            self
+        }
+        pub fn same_outcomes<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_outcomes = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_outcomes failed".to_string()
+                });
+            self
+        }
+        pub fn same_source<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_source = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_source failed".to_string());
+            self
+        }
+        pub fn same_subject<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_subject = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_subject failed".to_string());
+            self
+        }
+        pub fn same_threshold<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_threshold = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_threshold failed".to_string()
+                });
+            self
+        }
+        pub fn same_time<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_time = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_time failed".to_string());
+            self
+        }
+        pub fn same_void_rules<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_void_rules = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_void_rules failed".to_string()
                 });
             self
         }
@@ -11383,18 +12687,41 @@ pub mod builder {
                 client,
                 cursor,
                 limit,
+                matched_after_resolution,
                 min_confidence,
                 order,
                 resolution_equal,
+                same_comparator,
+                same_day,
+                same_measure,
+                same_other_terms,
+                same_outcomes,
+                same_source,
+                same_subject,
+                same_threshold,
+                same_time,
+                same_void_rules,
                 sort,
                 status,
                 venue,
             } = self;
             let cursor = cursor.map_err(Error::InvalidRequest)?;
             let limit = limit.map_err(Error::InvalidRequest)?;
+            let matched_after_resolution = matched_after_resolution
+                .map_err(Error::InvalidRequest)?;
             let min_confidence = min_confidence.map_err(Error::InvalidRequest)?;
             let order = order.map_err(Error::InvalidRequest)?;
             let resolution_equal = resolution_equal.map_err(Error::InvalidRequest)?;
+            let same_comparator = same_comparator.map_err(Error::InvalidRequest)?;
+            let same_day = same_day.map_err(Error::InvalidRequest)?;
+            let same_measure = same_measure.map_err(Error::InvalidRequest)?;
+            let same_other_terms = same_other_terms.map_err(Error::InvalidRequest)?;
+            let same_outcomes = same_outcomes.map_err(Error::InvalidRequest)?;
+            let same_source = same_source.map_err(Error::InvalidRequest)?;
+            let same_subject = same_subject.map_err(Error::InvalidRequest)?;
+            let same_threshold = same_threshold.map_err(Error::InvalidRequest)?;
+            let same_time = same_time.map_err(Error::InvalidRequest)?;
+            let same_void_rules = same_void_rules.map_err(Error::InvalidRequest)?;
             let sort = sort.map_err(Error::InvalidRequest)?;
             let status = status.map_err(Error::InvalidRequest)?;
             let venue = venue.map_err(Error::InvalidRequest)?;
@@ -11419,6 +12746,12 @@ pub mod builder {
                 .query(&progenitor_client::QueryParam::new("limit", &limit))
                 .query(
                     &progenitor_client::QueryParam::new(
+                        "matched_after_resolution",
+                        &matched_after_resolution,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
                         "min_confidence",
                         &min_confidence,
                     ),
@@ -11428,6 +12761,42 @@ pub mod builder {
                     &progenitor_client::QueryParam::new(
                         "resolution_equal",
                         &resolution_equal,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_comparator",
+                        &same_comparator,
+                    ),
+                )
+                .query(&progenitor_client::QueryParam::new("same_day", &same_day))
+                .query(
+                    &progenitor_client::QueryParam::new("same_measure", &same_measure),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_other_terms",
+                        &same_other_terms,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new("same_outcomes", &same_outcomes),
+                )
+                .query(&progenitor_client::QueryParam::new("same_source", &same_source))
+                .query(
+                    &progenitor_client::QueryParam::new("same_subject", &same_subject),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_threshold",
+                        &same_threshold,
+                    ),
+                )
+                .query(&progenitor_client::QueryParam::new("same_time", &same_time))
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_void_rules",
+                        &same_void_rules,
                     ),
                 )
                 .query(&progenitor_client::QueryParam::new("sort", &sort))
@@ -11601,9 +12970,20 @@ pub mod builder {
         client: &'a super::Client,
         cursor: Result<Option<::std::string::String>, String>,
         limit: Result<Option<::std::num::NonZeroU64>, String>,
+        matched_after_resolution: Result<Option<bool>, String>,
         min_confidence: Result<Option<f64>, String>,
         order: Result<Option<types::ListPairsOrder>, String>,
         resolution_equal: Result<Option<bool>, String>,
+        same_comparator: Result<Option<bool>, String>,
+        same_day: Result<Option<bool>, String>,
+        same_measure: Result<Option<bool>, String>,
+        same_other_terms: Result<Option<bool>, String>,
+        same_outcomes: Result<Option<bool>, String>,
+        same_source: Result<Option<bool>, String>,
+        same_subject: Result<Option<bool>, String>,
+        same_threshold: Result<Option<bool>, String>,
+        same_time: Result<Option<bool>, String>,
+        same_void_rules: Result<Option<bool>, String>,
         sort: Result<Option<types::ListPairsSort>, String>,
         status: Result<Option<types::ListPairsStatus>, String>,
         venue: Result<Option<::std::string::String>, String>,
@@ -11614,9 +12994,20 @@ pub mod builder {
                 client: client,
                 cursor: Ok(None),
                 limit: Ok(None),
+                matched_after_resolution: Ok(None),
                 min_confidence: Ok(None),
                 order: Ok(None),
                 resolution_equal: Ok(None),
+                same_comparator: Ok(None),
+                same_day: Ok(None),
+                same_measure: Ok(None),
+                same_other_terms: Ok(None),
+                same_outcomes: Ok(None),
+                same_source: Ok(None),
+                same_subject: Ok(None),
+                same_threshold: Ok(None),
+                same_time: Ok(None),
+                same_void_rules: Ok(None),
                 sort: Ok(None),
                 status: Ok(None),
                 venue: Ok(None),
@@ -11644,6 +13035,19 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `:: std :: num :: NonZeroU64` for limit failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn matched_after_resolution<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.matched_after_resolution = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for matched_after_resolution failed"
                         .to_string()
                 });
             self
@@ -11681,6 +13085,116 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `bool` for resolution_equal failed".to_string()
+                });
+            self
+        }
+        pub fn same_comparator<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_comparator = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_comparator failed".to_string()
+                });
+            self
+        }
+        pub fn same_day<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_day = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_day failed".to_string());
+            self
+        }
+        pub fn same_measure<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_measure = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_measure failed".to_string());
+            self
+        }
+        pub fn same_other_terms<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_other_terms = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_other_terms failed".to_string()
+                });
+            self
+        }
+        pub fn same_outcomes<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_outcomes = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_outcomes failed".to_string()
+                });
+            self
+        }
+        pub fn same_source<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_source = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_source failed".to_string());
+            self
+        }
+        pub fn same_subject<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_subject = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_subject failed".to_string());
+            self
+        }
+        pub fn same_threshold<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_threshold = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_threshold failed".to_string()
+                });
+            self
+        }
+        pub fn same_time<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_time = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for same_time failed".to_string());
+            self
+        }
+        pub fn same_void_rules<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.same_void_rules = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `bool` for same_void_rules failed".to_string()
                 });
             self
         }
@@ -11729,18 +13243,41 @@ pub mod builder {
                 client,
                 cursor,
                 limit,
+                matched_after_resolution,
                 min_confidence,
                 order,
                 resolution_equal,
+                same_comparator,
+                same_day,
+                same_measure,
+                same_other_terms,
+                same_outcomes,
+                same_source,
+                same_subject,
+                same_threshold,
+                same_time,
+                same_void_rules,
                 sort,
                 status,
                 venue,
             } = self;
             let cursor = cursor.map_err(Error::InvalidRequest)?;
             let limit = limit.map_err(Error::InvalidRequest)?;
+            let matched_after_resolution = matched_after_resolution
+                .map_err(Error::InvalidRequest)?;
             let min_confidence = min_confidence.map_err(Error::InvalidRequest)?;
             let order = order.map_err(Error::InvalidRequest)?;
             let resolution_equal = resolution_equal.map_err(Error::InvalidRequest)?;
+            let same_comparator = same_comparator.map_err(Error::InvalidRequest)?;
+            let same_day = same_day.map_err(Error::InvalidRequest)?;
+            let same_measure = same_measure.map_err(Error::InvalidRequest)?;
+            let same_other_terms = same_other_terms.map_err(Error::InvalidRequest)?;
+            let same_outcomes = same_outcomes.map_err(Error::InvalidRequest)?;
+            let same_source = same_source.map_err(Error::InvalidRequest)?;
+            let same_subject = same_subject.map_err(Error::InvalidRequest)?;
+            let same_threshold = same_threshold.map_err(Error::InvalidRequest)?;
+            let same_time = same_time.map_err(Error::InvalidRequest)?;
+            let same_void_rules = same_void_rules.map_err(Error::InvalidRequest)?;
             let sort = sort.map_err(Error::InvalidRequest)?;
             let status = status.map_err(Error::InvalidRequest)?;
             let venue = venue.map_err(Error::InvalidRequest)?;
@@ -11765,6 +13302,12 @@ pub mod builder {
                 .query(&progenitor_client::QueryParam::new("limit", &limit))
                 .query(
                     &progenitor_client::QueryParam::new(
+                        "matched_after_resolution",
+                        &matched_after_resolution,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
                         "min_confidence",
                         &min_confidence,
                     ),
@@ -11774,6 +13317,42 @@ pub mod builder {
                     &progenitor_client::QueryParam::new(
                         "resolution_equal",
                         &resolution_equal,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_comparator",
+                        &same_comparator,
+                    ),
+                )
+                .query(&progenitor_client::QueryParam::new("same_day", &same_day))
+                .query(
+                    &progenitor_client::QueryParam::new("same_measure", &same_measure),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_other_terms",
+                        &same_other_terms,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new("same_outcomes", &same_outcomes),
+                )
+                .query(&progenitor_client::QueryParam::new("same_source", &same_source))
+                .query(
+                    &progenitor_client::QueryParam::new("same_subject", &same_subject),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_threshold",
+                        &same_threshold,
+                    ),
+                )
+                .query(&progenitor_client::QueryParam::new("same_time", &same_time))
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "same_void_rules",
+                        &same_void_rules,
                     ),
                 )
                 .query(&progenitor_client::QueryParam::new("sort", &sort))

@@ -244,6 +244,90 @@
       "want_fee_raw": 500000
     },
     {
+      "name": "cent_bucket_bps_docs_15_usd_at_0.15",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 150
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 15000000,
+      "want_fee_raw": 67500
+    },
+    {
+      "name": "cent_bucket_bps_docs_55_usd_at_0.55",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 150
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 55000000,
+      "want_fee_raw": 742500
+    },
+    {
+      "name": "cent_bucket_bps_docs_99_usd_at_0.99",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 150
+      },
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 99000000,
+      "want_fee_raw": 29700
+    },
+    {
+      "name": "cent_bucket_bps_whole_bps_at_0.97",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 180
+      },
+      "decimals": 6,
+      "size_raw": 33330000,
+      "notional_raw": 32330100,
+      "want_fee_raw": 32330
+    },
+    {
+      "name": "cent_bucket_bps_peak_at_0.50",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 180
+      },
+      "decimals": 6,
+      "size_raw": 22222,
+      "notional_raw": 11111,
+      "want_fee_raw": 199
+    },
+    {
+      "name": "cent_bucket_bps_cut_price_to_its_cent",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 100
+      },
+      "decimals": 6,
+      "size_raw": 94191,
+      "notional_raw": 81946,
+      "want_fee_raw": 213
+    },
+    {
+      "name": "cent_bucket_bps_half_cent_up",
+      "formula": "cent_bucket_bps",
+      "rounding": "down",
+      "taker_params": {
+        "peak_bps": 150
+      },
+      "decimals": 6,
+      "size_raw": 1000000,
+      "notional_raw": 125000,
+      "want_fee_raw": 487
+    },
+    {
       "name": "min_price_100_shares_at_0.50",
       "formula": "min_price",
       "rounding": "down",
