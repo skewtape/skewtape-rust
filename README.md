@@ -44,6 +44,30 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 `sk.send` takes a closure that builds the call on the generated client, so it can make it again; `sk.api()` gives the generated client for a call made once. An error from the API is `skewtape::Error::ErrorResponse` with the API's error envelope: `error.code`, `error.message` and `error.docs_url` say what happened and what to do.
 
+**Lists, two ways.** The plain call works as it always has: one generated call reads one page, and its `limit` is that page's size (100 by default, 1,000 at most), so `.limit(5)` above is five events in one call. The answer's `next_cursor` leads to the next page: pass it back with `.cursor(...)`. The other way is `skewtape::List` (from 0.1.13), which runs a call page after page and hands over the items, as the lists of the Python and TypeScript SDKs do. `.limit(n)` is the most items the list returns: reading stops once they are in hand, and each call asks for no more than what is left, so a limit of up to 1,000 is one call. Without it the list is every item, a page a call, each against your plan's monthly calls. `.page_size(n)` (1 to 1,000, 100 by default) is how many items one call asks for: it changes the number of calls, never the items. `.next()` gives one item, `.collect()` all of them, and `.first()` the first in one call.
+
+```rust
+let sk = &sk;
+let mut markets = skewtape::List::new(|cursor: Option<String>, size| async move {
+    let page = sk
+        .send(|api| {
+            let call = api.list_markets().venue("kalshi").limit(size);
+            match &cursor {
+                Some(c) => call.cursor(c.as_str()),
+                None => call,
+            }
+            .send()
+        })
+        .await?
+        .into_inner();
+    Ok::<_, skewtape::Error<skewtape::types::ErrorEnvelope>>((page.data, page.next_cursor.0))
+})
+.limit(2)?; // two markets, one call
+while let Some(market) = markets.next().await {
+    println!("{}", market?.market_id);
+}
+```
+
 **Retries.** A call the API answers 429 with the error code `rate_limited` is retried up to 3 times by `sk.send`, after the response's `Retry-After` in seconds, or one second without it, as the Python and TypeScript SDKs do. A wait longer than 30 seconds is not waited for. Any other error comes back at once: a `quota_exceeded` 429 (the month's quota returns at `resets_at`, so retrying cannot help), a 5xx, and a call that gets no answer. One difference: a 429 whose body is not the API's envelope (a proxy's) is returned as `Error::InvalidResponsePayload`, not retried, since that error carries no status. `Client::builder()` sets `max_retries`, `max_retry_wait`, `timeout` and `base_url`.
 
 **What each request gets** is decided by skewtape's data policy, per venue: a row may come with fields withheld (`blocked` and `block_reason_code` say why) or be left out. See [Data rights and geoblocking](https://docs.skewtape.com/rights).

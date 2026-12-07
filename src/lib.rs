@@ -20,6 +20,10 @@
 //! # Ok(())
 //! # }
 //! ```
+//!
+//! A call reads one page, and its `limit` is that page's size. [`List`]
+//! reads a list across its pages: every item, or at most
+//! [`List::limit`] of them in as few requests as it takes ([`list`]).
 
 use std::{fmt, future::Future, time::Duration};
 
@@ -27,9 +31,11 @@ use std::{fmt, future::Future, time::Duration};
 #[allow(clippy::all, missing_docs, unused_imports, unused_mut, dead_code)]
 pub mod generated;
 
+pub mod list;
 pub mod stream;
 
 pub use generated::types;
+pub use list::{List, ListError, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE};
 pub use progenitor_client::{Error, ResponseValue};
 pub use stream::{
     FeedMessage, MarketRef, Stream, StreamCloser, StreamError, StreamErrorKind, StreamOptions,
