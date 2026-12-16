@@ -774,7 +774,12 @@ https://docs.skewtape.com/errors. docs_unavailable comes only from the
 MCP docs tools, when the server holds no docs index; the REST API
 never returns it. lookup_rate_limited (429) is the per-address limit
 on invalid API keys, apart from rate_limited so that a client does
-not retry a bad key: fix the key first.
+not retry a bad key: fix the key first. internal is also the code of
+a 503: the database could not be reached for now, so send the request
+again after the Retry-After seconds. demo_scope_denied (403)
+answers only the public demo key of www.skewtape.com/demo on a
+route, matched event or method it may not read: it reads the page's
+featured matched events and their spreads, nothing else.
 */
     #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[non_exhaustive]
@@ -789,6 +794,7 @@ not retry a bad key: fix the key first.
         QuotaExceeded,
         Internal,
         DocsUnavailable,
+        DemoScopeDenied,
         /// A value this version of the crate does not name, kept as the API sent it.
         Unrecognized(::std::string::String),
     }
@@ -805,6 +811,7 @@ not retry a bad key: fix the key first.
                 Self::QuotaExceeded => f.write_str("quota_exceeded"),
                 Self::Internal => f.write_str("internal"),
                 Self::DocsUnavailable => f.write_str("docs_unavailable"),
+                Self::DemoScopeDenied => f.write_str("demo_scope_denied"),
                 Self::Unrecognized(value) => f.write_str(value),
             }
         }
@@ -826,6 +833,7 @@ not retry a bad key: fix the key first.
                     "quota_exceeded" => Self::QuotaExceeded,
                     "internal" => Self::Internal,
                     "docs_unavailable" => Self::DocsUnavailable,
+                    "demo_scope_denied" => Self::DemoScopeDenied,
                     _ => Self::Unrecognized(value.to_string()),
                 },
             )
@@ -3000,8 +3008,10 @@ block_reason_code says why.
             value.parse()
         }
     }
-    /**Plan id: free, history, builder or pro. The dashboard shows each
-plan's name and what it includes.
+    /**Plan id: free, history, builder, pro or team, the plans sold online,
+or business or enterprise, the contract plans: skewtape assigns them
+under a signed contract, and they are never sold online. The
+dashboard shows each plan's name and what it includes.
 */
     #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[non_exhaustive]
@@ -3010,6 +3020,9 @@ plan's name and what it includes.
         History,
         Builder,
         Pro,
+        Team,
+        Business,
+        Enterprise,
         /// A value this version of the crate does not name, kept as the API sent it.
         Unrecognized(::std::string::String),
     }
@@ -3020,6 +3033,9 @@ plan's name and what it includes.
                 Self::History => f.write_str("history"),
                 Self::Builder => f.write_str("builder"),
                 Self::Pro => f.write_str("pro"),
+                Self::Team => f.write_str("team"),
+                Self::Business => f.write_str("business"),
+                Self::Enterprise => f.write_str("enterprise"),
                 Self::Unrecognized(value) => f.write_str(value),
             }
         }
@@ -3035,6 +3051,9 @@ plan's name and what it includes.
                     "history" => Self::History,
                     "builder" => Self::Builder,
                     "pro" => Self::Pro,
+                    "team" => Self::Team,
+                    "business" => Self::Business,
+                    "enterprise" => Self::Enterprise,
                     _ => Self::Unrecognized(value.to_string()),
                 },
             )
@@ -10372,7 +10391,12 @@ every few minutes), 4003 plan (no feed, or a plan change left no
 topic of the subscription), 4008 connection limit, 4009 slow consumer (resume from the
 seq in the close reason), 4029 too many failed key lookups, 4400 bad
 message, 1001 server restarting, 1011 server error (connect again
-with resume_from).
+with resume_from). The public demo key of www.skewtape.com/demo has
+two more: 4010 idle (the connection sent nothing for
+5 minutes; a ping counts) and 4429 rate limited (the demo's requests
+are spent for the minute; connect again after the seconds the reason
+names). Its connections together are capped like an account's, with
+4008.
 
 
 Sends a `GET` request to `/v1/feed`
@@ -11125,6 +11149,13 @@ pub mod builder {
                         ),
                     )
                 }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
                 _ => Err(Error::UnexpectedResponse(response)),
             }
         }
@@ -11359,6 +11390,13 @@ pub mod builder {
                         ),
                     )
                 }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
                 _ => Err(Error::UnexpectedResponse(response)),
             }
         }
@@ -11495,6 +11533,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -11706,6 +11751,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -11939,6 +11991,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -12273,6 +12332,13 @@ pub mod builder {
                         ),
                     )
                 }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
                 _ => Err(Error::UnexpectedResponse(response)),
             }
         }
@@ -12392,6 +12458,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -12848,6 +12921,13 @@ pub mod builder {
                         ),
                     )
                 }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
                 _ => Err(Error::UnexpectedResponse(response)),
             }
         }
@@ -12952,6 +13032,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -13404,6 +13491,13 @@ pub mod builder {
                         ),
                     )
                 }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
                 _ => Err(Error::UnexpectedResponse(response)),
             }
         }
@@ -13507,6 +13601,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -13617,6 +13718,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,
@@ -13888,6 +13996,13 @@ pub mod builder {
                         ),
                     )
                 }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
                 _ => Err(Error::UnexpectedResponse(response)),
             }
         }
@@ -13965,6 +14080,13 @@ pub mod builder {
                     )
                 }
                 500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
                     Err(
                         Error::ErrorResponse(
                             ResponseValue::from_response(response).await?,

@@ -565,6 +565,44 @@ async fn stream_retries_the_reconnect_closes() {
 }
 
 #[tokio::test]
+async fn stream_a_key_the_feed_could_not_check_backs_off() {
+    // The feed sends an internal error and closes 1011 before its hello
+    // when it could not reach its database to check the key: no verdict on
+    // the key, so the stream reconnects after the failure backoff, which
+    // grows while it lasts. A bare 1011 (the error lost, a proxy) backs off
+    // the same.
+    let mut feed = FakeFeed::start().await;
+    let (mut st, waits) = test_stream(&feed.url, topics(&["trades"]));
+    let server = tokio::spawn(async move {
+        for n in 0..3 {
+            let mut c = feed.conn().await;
+            if n < 2 {
+                c.error(
+                    "internal",
+                    "the feed could not check the API key; reconnect in a few seconds",
+                )
+                .await;
+            }
+            c.close(1011, "internal").await;
+        }
+        let mut c = feed.conn().await;
+        c.open(0).await;
+        c.event(1, "trade", trade("0x1", 0)).await;
+        c
+    });
+    loop {
+        let msg = next_msg(&mut st).await;
+        if msg.op == "event" {
+            assert_eq!(msg.seq, Some(1));
+            break;
+        }
+        assert_eq!(msg.op, "error", "the error is told, nothing else");
+    }
+    assert_eq!(secs(&waits), vec![1, 2, 4], "the failure backoff");
+    drop(server.await.unwrap());
+}
+
+#[tokio::test]
 async fn stream_backoff_doubles_to_its_cap_and_gives_up() {
     let url = dead_url().await;
     let (mut st, waits) = test_stream(
