@@ -1,8 +1,8 @@
 {
   "event_id": "st_evt_00412",
-  "question_canonical": "Samsung Lions vs KT Wiz: First Inning Run?",
+  "question_canonical": "Example League, game of 3 Nov 2026: will either team score a run in the first inning?",
   "category": "Sports",
-  "resolves_at": "2026-11-03T10:00:16Z",
+  "resolves_at": "2026-11-03T10:00:00Z",
   "resolution_source": null,
   "confidence": 0.96,
   "resolution_equal": true,
@@ -16,13 +16,13 @@
   "published_at": null,
   "members": [
     {
-      "venue": "kalshi",
-      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
+      "venue": "limitless",
+      "market_id": "0x9cdfea76716f6758fdae216d77f76dfcd17f5d16bd43d884bb263775f6d759d5",
       "side_yes_label": "Yes",
-      "side_no_label": "Yes",
+      "side_no_label": "No",
       "outcome_map": {
-        "yes": "yes",
-        "no": "no"
+        "Yes": "Yes",
+        "No": "No"
       },
       "pairwise_confidence": 0.96,
       "resolution_equal_with": [
@@ -39,12 +39,12 @@
       "side_yes_label": "1",
       "side_no_label": "2",
       "outcome_map": {
-        "1": "yes",
-        "2": "no"
+        "1": "Yes",
+        "2": "No"
       },
       "pairwise_confidence": 0.96,
       "resolution_equal_with": [
-        "kalshi:KXKBORFI-26NOV030430SAMKTW-Y"
+        "limitless:0x9cdfea76716f6758fdae216d77f76dfcd17f5d16bd43d884bb263775f6d759d5"
       ],
       "status": "active",
       "rule_variant_notes": null,
@@ -54,7 +54,7 @@
   ],
   "links": [
     {
-      "a": "kalshi:KXKBORFI-26NOV030430SAMKTW-Y",
+      "a": "limitless:0x9cdfea76716f6758fdae216d77f76dfcd17f5d16bd43d884bb263775f6d759d5",
       "b": "polymarket:0x8b2e5f0c4d7a19e3b6f2c8a0d4e7b1f39c5a2d8e6b0f4c7a1d9e3b5f8c2a6d40",
       "same_subject": true,
       "same_measure": true,

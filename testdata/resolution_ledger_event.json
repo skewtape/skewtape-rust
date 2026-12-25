@@ -1,0 +1,128 @@
+{
+  "agreement": "agreed",
+  "disputed": true,
+  "event_id": "st_evt_00412",
+  "members": [
+    {
+      "block_reason_code": null,
+      "blocked": false,
+      "disputed": false,
+      "event_outcome": "yes",
+      "event_type": "resolved",
+      "market_id": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "outcome": "Yes",
+      "resolved_at": "2026-11-03T12:41:09Z",
+      "reversed": false,
+      "status": "active",
+      "steps": [
+        {
+          "created_at": "2026-11-03T12:45:00Z",
+          "event_type": "resolved",
+          "is_current": true,
+          "market_id": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "outcome": "Yes",
+          "resolved_at": "2026-11-03T12:41:09Z",
+          "schema_version": "1.0.0",
+          "seq": 1,
+          "source_kind": "chain",
+          "source_ref": "0x7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e",
+          "source_text": null,
+          "venue": "limitless"
+        }
+      ],
+      "venue": "limitless"
+    },
+    {
+      "block_reason_code": null,
+      "blocked": false,
+      "disputed": true,
+      "event_outcome": "yes",
+      "event_type": "resolved",
+      "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "outcome": "1",
+      "resolved_at": "2026-11-05T14:02:11Z",
+      "reversed": false,
+      "status": "active",
+      "steps": [
+        {
+          "created_at": "2026-11-03T11:04:40Z",
+          "event_type": "proposed",
+          "is_current": false,
+          "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "outcome": "2",
+          "resolved_at": "2026-11-03T11:02:15Z",
+          "schema_version": "1.0.0",
+          "seq": 1,
+          "source_kind": "chain",
+          "source_ref": "0x1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+          "source_text": null,
+          "venue": "polymarket"
+        },
+        {
+          "created_at": "2026-11-03T13:20:05Z",
+          "event_type": "disputed",
+          "is_current": false,
+          "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "outcome": null,
+          "resolved_at": "2026-11-03T13:17:43Z",
+          "schema_version": "1.0.0",
+          "seq": 2,
+          "source_kind": "chain",
+          "source_ref": "0x2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d",
+          "source_text": null,
+          "venue": "polymarket"
+        },
+        {
+          "created_at": "2026-11-03T13:20:05Z",
+          "event_type": "reset",
+          "is_current": false,
+          "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "outcome": null,
+          "resolved_at": "2026-11-03T13:17:43Z",
+          "schema_version": "1.0.0",
+          "seq": 3,
+          "source_kind": "chain",
+          "source_ref": "0x3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "source_text": null,
+          "venue": "polymarket"
+        },
+        {
+          "created_at": "2026-11-03T15:10:52Z",
+          "event_type": "proposed",
+          "is_current": false,
+          "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "outcome": "1",
+          "resolved_at": "2026-11-03T15:08:29Z",
+          "schema_version": "1.0.0",
+          "seq": 4,
+          "source_kind": "chain",
+          "source_ref": "0x4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b",
+          "source_text": null,
+          "venue": "polymarket"
+        },
+        {
+          "created_at": "2026-11-05T14:05:00Z",
+          "event_type": "resolved",
+          "is_current": true,
+          "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "outcome": "1",
+          "resolved_at": "2026-11-05T14:02:11Z",
+          "schema_version": "1.0.0",
+          "seq": 5,
+          "source_kind": "chain",
+          "source_ref": "0x6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f",
+          "source_text": null,
+          "venue": "polymarket"
+        }
+      ],
+      "venue": "polymarket"
+    }
+  ],
+  "question_canonical": "Example League, final of 4 Nov 2026: will the home side score first?",
+  "resolution_equal": true,
+  "resolution_source": null,
+  "resolved_at": "2026-11-05T14:02:11Z",
+  "resolves_at": "2026-11-03T10:00:00Z",
+  "reversed": false,
+  "rule_note": ""
+}

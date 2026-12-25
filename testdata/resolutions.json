@@ -1,18 +1,18 @@
 {
   "data": [
     {
-      "created_at": "2026-11-03T10:06:17.403377Z",
+      "created_at": "2026-11-03T10:06:17Z",
       "event_type": "resolved",
       "is_current": true,
-      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
-      "outcome": "yes",
-      "resolved_at": "2026-11-03T10:06:17.298554Z",
+      "market_id": "0x9cdfea76716f6758fdae216d77f76dfcd17f5d16bd43d884bb263775f6d759d5",
+      "outcome": "Yes",
+      "resolved_at": "2026-11-03T10:06:17Z",
       "schema_version": "1.2.0",
       "seq": 1,
-      "source_kind": "venue_api",
-      "source_ref": "KXKBORFI-26NOV030430SAMKTW-Y",
-      "source_text": "If either team scores a run in the first inning of the Samsung Lions vs KT Wiz professional Korea KBO baseball game originally scheduled for Nov 3, 2026 at 4:30 AM EST, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "venue": "kalshi"
+      "source_kind": "chain",
+      "source_ref": "0x1f500680c8d3a90c9dba0edd3ce430926c7f254773ff11c4f4b18e4b38317e07:41",
+      "source_text": "This market resolves to Yes if either team scores a run in the first inning of the Example League game scheduled for 3 Nov 2026. Otherwise it resolves to No.",
+      "venue": "limitless"
     }
   ],
   "next_cursor": null

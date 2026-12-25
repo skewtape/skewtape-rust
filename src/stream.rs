@@ -8,7 +8,7 @@
 //! let sk = skewtape::Client::new()?;
 //! let mut st = sk.stream(skewtape::StreamOptions {
 //!     topics: vec!["trades".into()],
-//!     venues: vec!["kalshi".into()],
+//!     venues: vec!["limitless".into()],
 //!     ..Default::default()
 //! })?;
 //! while let Some(msg) = st.next().await {

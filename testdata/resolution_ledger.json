@@ -1,0 +1,45 @@
+{
+  "data": [
+    {
+      "agreement": "agreed",
+      "disputed": true,
+      "event_id": "st_evt_00412",
+      "members": [
+        {
+          "block_reason_code": null,
+          "blocked": false,
+          "disputed": false,
+          "event_outcome": "yes",
+          "event_type": "resolved",
+          "market_id": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "outcome": "Yes",
+          "resolved_at": "2026-11-03T12:41:09Z",
+          "reversed": false,
+          "status": "active",
+          "venue": "limitless"
+        },
+        {
+          "block_reason_code": null,
+          "blocked": false,
+          "disputed": true,
+          "event_outcome": "yes",
+          "event_type": "resolved",
+          "market_id": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "outcome": "1",
+          "resolved_at": "2026-11-05T14:02:11Z",
+          "reversed": false,
+          "status": "active",
+          "venue": "polymarket"
+        }
+      ],
+      "question_canonical": "Example League, final of 4 Nov 2026: will the home side score first?",
+      "resolution_equal": true,
+      "resolution_source": null,
+      "resolved_at": "2026-11-05T14:02:11Z",
+      "resolves_at": "2026-11-03T10:00:00Z",
+      "reversed": false,
+      "rule_note": ""
+    }
+  ],
+  "next_cursor": null
+}

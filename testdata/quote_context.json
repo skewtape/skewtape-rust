@@ -1,48 +1,48 @@
 {
   "event_id": "st_evt_00412",
-  "question_canonical": "Samsung Lions vs KT Wiz: First Inning Run?",
+  "question_canonical": "Example League, game of 3 Nov 2026: will either team score a run in the first inning?",
   "resolution_equal": true,
   "rule_note": "Both settle Yes if either team scores in the first inning of the game scheduled for 3 Nov 2026.",
-  "as_of": "2026-11-14T15:00:00Z",
+  "as_of": "2026-12-21T15:00:00Z",
   "members": [
     {
-      "venue": "kalshi",
-      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
+      "venue": "limitless",
+      "market_id": "0x9cdfea76716f6758fdae216d77f76dfcd17f5d16bd43d884bb263775f6d759d5",
       "side_yes_label": "Yes",
-      "side_no_label": "Yes",
+      "side_no_label": "No",
       "outcome_map": {
-        "yes": "yes",
-        "no": "no"
+        "Yes": "Yes",
+        "No": "No"
       },
       "tokens": [
         {
           "label": "Yes",
-          "token_id": "yes"
+          "token_id": "3857084519105219403220943466547275050198386651085177385824487689481135956290"
         },
         {
-          "label": "Yes",
-          "token_id": "no"
+          "label": "No",
+          "token_id": "5048391970412776390595271517812533390634514262390012577406304179880312992720"
         }
       ],
-      "fee_category": "quadratic:1",
+      "fee_category": null,
       "fee_status": "ok",
       "fee": {
-        "venue": "kalshi",
-        "category": "quadratic:1",
-        "effective_from": "2026-07-07T00:00:00Z",
+        "venue": "limitless",
+        "category": "*",
+        "effective_from": "2026-10-12T00:00:00Z",
         "effective_to": null,
         "formula": "quadratic",
         "taker_params": {
-          "rate_micros": 70000,
-          "round_step_micros": 1
+          "rate_micros": 50000,
+          "round_step_micros": 10
         },
         "maker_rebate_params": {},
         "min_fee_micros": null,
-        "rounding": "up",
-        "source_url": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "rounding": "nearest",
+        "source_url": "https://docs.limitless.exchange/developers/migrate-to-new-trading-venues",
         "schema_version": "1.0.0"
       },
-      "fee_per": "level",
+      "fee_per": "order",
       "blocked": false,
       "block_reason_code": null
     },
@@ -52,8 +52,8 @@
       "side_yes_label": "1",
       "side_no_label": "2",
       "outcome_map": {
-        "1": "yes",
-        "2": "no"
+        "1": "Yes",
+        "2": "No"
       },
       "tokens": [
         {
@@ -65,12 +65,29 @@
           "token_id": "10518405693278961251034972519364829176318490276451805943786240137591265284073"
         }
       ],
-      "fee_category": null,
-      "fee_status": "masked",
-      "fee": null,
+      "fee_category": "sports",
+      "fee_status": "ok",
+      "fee": {
+        "venue": "polymarket",
+        "category": "sports",
+        "effective_from": "2026-10-28T00:00:00Z",
+        "effective_to": null,
+        "formula": "quadratic",
+        "taker_params": {
+          "rate_micros": 50000,
+          "round_step_micros": 10
+        },
+        "maker_rebate_params": {
+          "rebate_share_micros": 150000
+        },
+        "min_fee_micros": null,
+        "rounding": "down",
+        "source_url": "https://docs.polymarket.com/trading/fees",
+        "schema_version": "1.0.0"
+      },
       "fee_per": "order",
-      "blocked": true,
-      "block_reason_code": "licence_undecided"
+      "blocked": false,
+      "block_reason_code": null
     }
   ]
 }

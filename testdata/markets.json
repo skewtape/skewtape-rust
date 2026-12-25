@@ -4,33 +4,33 @@
       "block_reason_code": null,
       "blocked": false,
       "category": "Sports",
-      "close_at": "2026-11-03T10:00:16Z",
-      "fee_category": "quadratic:1",
-      "first_seen_at": "2026-11-01T09:12:03Z",
+      "close_at": "2026-11-03T10:00:00Z",
+      "fee_category": null,
+      "first_seen_at": "2026-11-01T09:11:07Z",
       "first_trade_at": "2026-11-01T09:14:52Z",
       "last_trade_at": "2026-11-03T09:58:41Z",
-      "market_id": "KXKBORFI-26NOV030430SAMKTW-Y",
-      "open_at": "2026-11-01T09:11:00Z",
+      "market_id": "0x9cdfea76716f6758fdae216d77f76dfcd17f5d16bd43d884bb263775f6d759d5",
+      "open_at": "2026-11-01T09:11:07Z",
       "outcomes": [
         {
           "label": "Yes",
-          "token_id": "yes"
+          "token_id": "3857084519105219403220943466547275050198386651085177385824487689481135956290"
         },
         {
-          "label": "Yes",
-          "token_id": "no"
+          "label": "No",
+          "token_id": "5048391970412776390595271517812533390634514262390012577406304179880312992720"
         }
       ],
       "quality_flags": [],
-      "question": "Samsung Lions vs KT Wiz: First Inning Run?",
-      "rules_hash": "ed2d48f5d923eb398397163541b39374ee483fa8109964a99d80aff8643e0758",
-      "rules_text": "If either team scores a run in the first inning of the Samsung Lions vs KT Wiz professional Korea KBO baseball game originally scheduled for Nov 3, 2026 at 4:30 AM EST, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+      "question": "Example League, game of 3 Nov 2026: will either team score a run in the first inning?",
+      "rules_hash": "e6530f667b5c5c2b45a587aa69869db85d1f650c7e3a91f9599b21efb87cac01",
+      "rules_text": "This market resolves to Yes if either team scores a run in the first inning of the Example League game scheduled for 3 Nov 2026. Otherwise it resolves to No.",
       "schema_version": "1.3.0",
-      "slug": null,
-      "source_kind": "venue_api",
+      "slug": "example-league-first-inning-run-3-nov-2026",
+      "source_kind": "chain",
       "status": "resolved",
-      "updated_at": "2026-11-03T10:06:17.403377Z",
-      "venue": "kalshi",
+      "updated_at": "2026-11-03T10:06:17Z",
+      "venue": "limitless",
       "venue_event_id": null
     },
     {

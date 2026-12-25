@@ -137,13 +137,14 @@ then default. A venue with no rule is served whole.
             value.parse()
         }
     }
-    ///read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files.
+    ///read_data is the REST API and the MCP data tools, live_data the live feed, download_bundle the files, publish_page the public event pages.
     #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[non_exhaustive]
     pub enum AvailabilityFeature {
         ReadData,
         LiveData,
         DownloadBundle,
+        PublishPage,
         /// A value this version of the crate does not name, kept as the API sent it.
         Unrecognized(::std::string::String),
     }
@@ -153,6 +154,7 @@ then default. A venue with no rule is served whole.
                 Self::ReadData => f.write_str("read_data"),
                 Self::LiveData => f.write_str("live_data"),
                 Self::DownloadBundle => f.write_str("download_bundle"),
+                Self::PublishPage => f.write_str("publish_page"),
                 Self::Unrecognized(value) => f.write_str(value),
             }
         }
@@ -167,6 +169,7 @@ then default. A venue with no rule is served whole.
                     "read_data" => Self::ReadData,
                     "live_data" => Self::LiveData,
                     "download_bundle" => Self::DownloadBundle,
+                    "publish_page" => Self::PublishPage,
                     _ => Self::Unrecognized(value.to_string()),
                 },
             )
@@ -255,7 +258,7 @@ then default. A venue with no rule is served whole.
         ///The fields that are null, on a mask.
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub mask_fields: ::std::vec::Vec<::std::string::String>,
-        ///Why, on a block or mask (licence_undecided, licence_derived_only or geo_policy); absent on an allow.
+        ///Why, on a block or mask (licence_undecided, licence_derived_only, geo_policy or venue_unavailable); absent on an allow.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub reason_code: ::std::option::Option<::std::string::String>,
         pub venue: ::std::string::String,
@@ -445,6 +448,8 @@ then default. A venue with no rule is served whole.
         pub display_name: ::std::string::String,
         ///The venue key the other routes take.
         pub slug: ::std::string::String,
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub status: ::std::option::Option<VenueStatus>,
     }
     impl AvailabilityVenue {
         pub fn builder() -> builder::AvailabilityVenue {
@@ -737,8 +742,8 @@ LICENSE files) downloads instead of opening in the browser tab.
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct ErrorBody {
         /**Set on blocked: why the data policy withholds this venue's data
-(licence_undecided, licence_derived_only or geo_policy). Null
-otherwise.
+(licence_undecided, licence_derived_only, geo_policy or
+venue_unavailable). Null otherwise.
 */
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub block_reason_code: ::std::option::Option<::std::string::String>,
@@ -759,7 +764,8 @@ Null otherwise.
 */
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub resets_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-        /**Set on quota_exceeded: URL for upgrading the plan. Null otherwise.
+        /**Set on quota_exceeded and forbidden_plan: where to compare and
+change plans. Null otherwise.
 */
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub upgrade_url: ::std::option::Option<::std::string::String>,
@@ -1028,14 +1034,71 @@ featured matched events and their spreads, nothing else.
             value.parse()
         }
     }
+    ///A live feed topic a client may subscribe to (GET /v1/feed).
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum FeedTopic {
+        Markets,
+        Resolutions,
+        Trades,
+        EventSpread,
+        MatchedEvents,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for FeedTopic {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Markets => f.write_str("markets"),
+                Self::Resolutions => f.write_str("resolutions"),
+                Self::Trades => f.write_str("trades"),
+                Self::EventSpread => f.write_str("event_spread"),
+                Self::MatchedEvents => f.write_str("matched_events"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for FeedTopic {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "markets" => Self::Markets,
+                    "resolutions" => Self::Resolutions,
+                    "trades" => Self::Trades,
+                    "event_spread" => Self::EventSpread,
+                    "matched_events" => Self::MatchedEvents,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for FeedTopic {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for FeedTopic {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
     ///`Fill`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct Fill {
         ///Block number when known. Null when the venue has no blocks.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub block_number: ::std::option::Option<i64>,
-        /**Why fields are withheld: licence_undecided, licence_derived_only or
-geo_policy. Null when blocked is false.
+        /**Why fields are withheld: licence_undecided, licence_derived_only,
+geo_policy or venue_unavailable. Null when blocked is false.
 */
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub block_reason_code: ::std::option::Option<::std::string::String>,
@@ -1043,10 +1106,15 @@ geo_policy. Null when blocked is false.
 this request. Those fields are null and block_reason_code says why.
 */
         pub blocked: bool,
-        ///The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1 Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea; block_number is that chain's. Null when the venue has no chain. Rows written before 1.4.0 read as their venue's chain.
+        ///When skewtape first stored the fill: the write time of the earliest copy it holds, UTC, to the millisecond. A fill stored again later keeps its first time. Null for a fill stored before schema 1.18.0, whose time was not kept. Added in schema 1.18.0.
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub captured_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        ///The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1 Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea, 42220 Celo; block_number is that chain's. Null when the venue has no chain. Rows written before 1.4.0 read as their venue's chain.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub chain_id: ::std::option::Option<i64>,
-        ///Venue contract version such as v1, v2 or v3; for polymarket the V1 exchanges, the CTF V2 exchanges and ExchangeV3.
+        ///Venue contract version such as v1, v2 or v3; for polymarket the V1 exchanges, the CTF V2 exchanges and ExchangeV3; for predictfun ctf, negrisk, yield_ctf and yield_negrisk on its first stack, and predict on the Predict protocol.
         pub contract_version: ::std::string::String,
         ///Scale of the raw size and notional columns.
         pub decimals: i32,
@@ -1055,7 +1123,7 @@ this request. Those fields are null and block_reason_code says why.
         pub fee_raw: ::std::option::Option<i64>,
         ///Match leg: maker or taker.
         pub leg: FillLeg,
-        ///Log index of the fill's event on chain. 0 on Kalshi, which has no chain log.
+        ///Log index of the fill's event on chain. 0 on Kalshi, which has no chain log. On a predictfun fill of contract_version predict, whose match one log holds whole, the log's index times 1000 plus the order's place in it: 0 the taker's, then the makers' from 1. For predict rows, the on-chain log index is floor(log_index / 1000) and the order's place is log_index mod 1000.
         pub log_index: i64,
         ///Maker address when published.
         pub maker: ::std::string::String,
@@ -1307,6 +1375,65 @@ data policy rule can withhold it later, with blocked true.
                 })
         }
     }
+    ///`GetPublicEventSlug`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct GetPublicEventSlug(::std::string::String);
+    impl ::std::ops::Deref for GetPublicEventSlug {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<GetPublicEventSlug> for ::std::string::String {
+        fn from(value: GetPublicEventSlug) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for GetPublicEventSlug {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 96usize {
+                return Err("longer than 96 characters".into());
+            }
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^[a-z0-9]+(-[a-z0-9]+)*$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-z0-9]+(-[a-z0-9]+)*$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for GetPublicEventSlug {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for GetPublicEventSlug {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for GetPublicEventSlug {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///`GetQuoteContextEventId`
     #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
@@ -1352,6 +1479,64 @@ data policy rule can withhold it later, with blocked true.
         }
     }
     impl<'de> ::serde::Deserialize<'de> for GetQuoteContextEventId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`GetResolutionLedgerEventEventId`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct GetResolutionLedgerEventEventId(::std::string::String);
+    impl ::std::ops::Deref for GetResolutionLedgerEventEventId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<GetResolutionLedgerEventEventId>
+    for ::std::string::String {
+        fn from(value: GetResolutionLedgerEventEventId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for GetResolutionLedgerEventEventId {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^st_evt_\\d{5,}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^st_evt_\\d{5,}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for GetResolutionLedgerEventEventId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for GetResolutionLedgerEventEventId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for GetResolutionLedgerEventEventId {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -1860,6 +2045,60 @@ data policy rule can withhold it later, with blocked true.
             ListMatchedEventsOrder::Asc
         }
     }
+    ///`ListMatchedEventsQ`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListMatchedEventsQ(::std::string::String);
+    impl ::std::ops::Deref for ListMatchedEventsQ {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListMatchedEventsQ> for ::std::string::String {
+        fn from(value: ListMatchedEventsQ) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ListMatchedEventsQ {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListMatchedEventsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListMatchedEventsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListMatchedEventsQ {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///`ListMatchedEventsSort`
     #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[non_exhaustive]
@@ -2017,6 +2256,60 @@ data policy rule can withhold it later, with blocked true.
             ListPairsOrder::Asc
         }
     }
+    ///`ListPairsQ`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListPairsQ(::std::string::String);
+    impl ::std::ops::Deref for ListPairsQ {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListPairsQ> for ::std::string::String {
+        fn from(value: ListPairsQ) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ListPairsQ {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListPairsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListPairsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListPairsQ {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///`ListPairsSort`
     #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[non_exhaustive]
@@ -2119,6 +2412,119 @@ data policy rule can withhold it later, with blocked true.
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
             value.parse()
+        }
+    }
+    ///`ListPublicEventsQ`
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListPublicEventsQ(::std::string::String);
+    impl ::std::ops::Deref for ListPublicEventsQ {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListPublicEventsQ> for ::std::string::String {
+        fn from(value: ListPublicEventsQ) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ListPublicEventsQ {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListPublicEventsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListPublicEventsQ {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListPublicEventsQ {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ListPublicEventsSort`
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum ListPublicEventsSort {
+        Volume,
+        Recent,
+        Venues,
+        Disagreed,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for ListPublicEventsSort {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Volume => f.write_str("volume"),
+                Self::Recent => f.write_str("recent"),
+                Self::Venues => f.write_str("venues"),
+                Self::Disagreed => f.write_str("disagreed"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ListPublicEventsSort {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "volume" => Self::Volume,
+                    "recent" => Self::Recent,
+                    "venues" => Self::Venues,
+                    "disagreed" => Self::Disagreed,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListPublicEventsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListPublicEventsSort {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for ListPublicEventsSort {
+        fn default() -> Self {
+            ListPublicEventsSort::Volume
         }
     }
     ///`ListResolutionsOrder`
@@ -2243,8 +2649,8 @@ data policy rule can withhold it later, with blocked true.
     ///`Market`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct Market {
-        /**Why fields are withheld: licence_undecided, licence_derived_only or
-geo_policy. Null when blocked is false.
+        /**Why fields are withheld: licence_undecided, licence_derived_only,
+geo_policy or venue_unavailable. Null when blocked is false.
 */
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub block_reason_code: ::std::option::Option<::std::string::String>,
@@ -2670,7 +3076,8 @@ equally.
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct MatchedEventMember {
         /**Why this member's data is withheld: licence_undecided,
-licence_derived_only or geo_policy. Null when blocked is false.
+licence_derived_only, geo_policy or venue_unavailable. Null when
+blocked is false.
 */
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub block_reason_code: ::std::option::Option<::std::string::String>,
@@ -2933,7 +3340,8 @@ plans, which do not include the notes.
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct PairMember {
         /**Why this member's data is withheld: licence_undecided,
-licence_derived_only or geo_policy. Null when blocked is false.
+licence_derived_only, geo_policy or venue_unavailable. Null when
+blocked is false.
 */
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub block_reason_code: ::std::option::Option<::std::string::String>,
@@ -3001,6 +3409,66 @@ block_reason_code says why.
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for PairStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///A REST dataset a plan may read.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PlanDataset {
+        Markets,
+        Resolutions,
+        Fees,
+        MatchedEvents,
+        Candles,
+        Fills,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PlanDataset {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Markets => f.write_str("markets"),
+                Self::Resolutions => f.write_str("resolutions"),
+                Self::Fees => f.write_str("fees"),
+                Self::MatchedEvents => f.write_str("matched_events"),
+                Self::Candles => f.write_str("candles"),
+                Self::Fills => f.write_str("fills"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PlanDataset {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "markets" => Self::Markets,
+                    "resolutions" => Self::Resolutions,
+                    "fees" => Self::Fees,
+                    "matched_events" => Self::MatchedEvents,
+                    "candles" => Self::Candles,
+                    "fills" => Self::Fills,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PlanDataset {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PlanDataset {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
@@ -3094,9 +3562,703 @@ dashboard shows each plan's name and what it includes.
 today: a data endpoint treats it as it treats any unknown venue.
 */
         pub slug: ::std::string::String,
+        ///Always planned, so a reader can merge planned with data by status.
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub status: ::std::option::Option<PlannedVenueStatus>,
     }
     impl PlannedVenue {
         pub fn builder() -> builder::PlannedVenue {
+            Default::default()
+        }
+    }
+    ///Always planned, so a reader can merge planned with data by status.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PlannedVenueStatus {
+        Planned,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PlannedVenueStatus {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Planned => f.write_str("planned"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PlannedVenueStatus {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "planned" => Self::Planned,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PlannedVenueStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PlannedVenueStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///agreed for the states agreed and voided, disagreed for disagreed, pending for open and resolving.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PublicEventAgreement {
+        Agreed,
+        Disagreed,
+        Pending,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PublicEventAgreement {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Agreed => f.write_str("agreed"),
+                Self::Disagreed => f.write_str("disagreed"),
+                Self::Pending => f.write_str("pending"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PublicEventAgreement {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "agreed" => Self::Agreed,
+                    "disagreed" => Self::Disagreed,
+                    "pending" => Self::Pending,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PublicEventAgreement {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PublicEventAgreement {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    /**The event's section of skewtape.com/events, decided once when its
+page is made: from a member's venue category (the Polymarket
+member's first), else the matched event's own category, else the
+question's words, else other.
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PublicEventCategory {
+        Politics,
+        Sports,
+        Business,
+        Economy,
+        Tech,
+        Culture,
+        Crypto,
+        World,
+        Other,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PublicEventCategory {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Politics => f.write_str("politics"),
+                Self::Sports => f.write_str("sports"),
+                Self::Business => f.write_str("business"),
+                Self::Economy => f.write_str("economy"),
+                Self::Tech => f.write_str("tech"),
+                Self::Culture => f.write_str("culture"),
+                Self::Crypto => f.write_str("crypto"),
+                Self::World => f.write_str("world"),
+                Self::Other => f.write_str("other"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PublicEventCategory {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "politics" => Self::Politics,
+                    "sports" => Self::Sports,
+                    "business" => Self::Business,
+                    "economy" => Self::Economy,
+                    "tech" => Self::Tech,
+                    "culture" => Self::Culture,
+                    "crypto" => Self::Crypto,
+                    "world" => Self::World,
+                    "other" => Self::Other,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PublicEventCategory {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PublicEventCategory {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///One page of the matched events with a public page (GET /v1/public/events).
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventList {
+        pub items: ::std::vec::Vec<PublicEventSummary>,
+        ///Pass as cursor for the next page; null on the last.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub next_cursor: ::std::option::Option<::std::string::String>,
+        ///The newest snapshot day among all the events with a page, UTC; null when none has one yet.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub snapshot_date: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///How many events match the filters, over every page.
+        pub total: i32,
+    }
+    impl PublicEventList {
+        pub fn builder() -> builder::PublicEventList {
+            Default::default()
+        }
+    }
+    ///One shown member of an event's page.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventMember {
+        /**The charted outcome in the event's terms, by the rule outcome
+follows: the outcome's own name where a venue names it (a team
+match reads as the team), else yes or no when the event has a Yes
+and a No. Null when the event's terms do not place it (no member
+names the sides, or the venue's text that would is withheld), and
+in a snapshot written before 24 Dec 2026 until the next one. Name
+a chart by it rather than by charted_outcome, the venue's label.
+*/
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub charted_event_outcome: ::std::option::Option<::std::string::String>,
+        /**The member's own label for the outcome charted: the one its
+outcome map gives the event's Yes, so every member prices the same
+side (a venue that asks the question the other way round charts
+its No). Its first outcome when the event names no Yes. Null when
+the market lists no outcome.
+*/
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub charted_outcome: ::std::option::Option<::std::string::String>,
+        ///The charted outcome's newest daily close on or before snapshot_date, in millionths of a US dollar a share.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub close_micros: ::std::option::Option<i64>,
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///Whether any step is a dispute.
+        pub disputed: bool,
+        pub market_id: ::std::string::String,
+        ///The market's own question where the data policy lets the pages show its text; null otherwise.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub market_title: ::std::option::Option<::std::string::String>,
+        ///The market's page on its venue; null where the venue's link_out is false (GET /v1/venues) or skewtape holds no address for the market.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub market_url: ::std::option::Option<::std::string::String>,
+        pub name: ::std::string::String,
+        /**The current step's outcome in the event's terms: the outcome's own
+name where a venue names it (a team match reads as the team), else
+yes or no when the event has a Yes and a No (the sides
+charted_outcome follows), in one casing for every member. Null
+when the step names none, is a void, or names an outcome the event
+does not place; never a venue's bare label (see venue_outcome).
+*/
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub outcome: ::std::option::Option<::std::string::String>,
+        ///The daily close before close_micros; null with fewer than two.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub prev_close_micros: ::std::option::Option<i64>,
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub prev_close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///Whether any step is a reset.
+        pub reset: bool,
+        ///The current step's time once it is resolved or voided, UTC.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolved_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        ///Whether any step is a reversal.
+        pub reversed: bool,
+        pub status: PublicEventStatus,
+        ///Every resolution step of the market, in seq order.
+        pub steps: ::std::vec::Vec<PublicEventStep>,
+        pub venue: ::std::string::String,
+        ///The current step's outcome in the venue's words (its label, or Kalshi's yes or no).
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub venue_outcome: ::std::option::Option<::std::string::String>,
+        ///The market's traded size on snapshot_date, every outcome, in millionths of a contract; null when it did not trade that day.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub volume_24h_contracts_micros: ::std::option::Option<i64>,
+        ///The same trades' notional in millionths of a US dollar; null when it did not trade that day.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub volume_24h_usd_micros: ::std::option::Option<i64>,
+    }
+    impl PublicEventMember {
+        pub fn builder() -> builder::PublicEventMember {
+            Default::default()
+        }
+    }
+    /**One matched event's public page data (GET /v1/public/events/{slug}),
+from its newest daily snapshot.
+*/
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventPage {
+        pub agreement: PublicEventAgreement,
+        pub category: PublicEventCategory,
+        pub event_id: ::std::string::String,
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub first_close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        pub indexable: bool,
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub last_close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///When the matched event was first published, UTC. Each member's daily closes start at its own first trade, which may come before or after it.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub matched_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub members: ::std::vec::Vec<PublicEventMember>,
+        pub question: ::std::string::String,
+        /**Three to five other events with a page: the same category first,
+newest last_close_on first, then by volume_24h_usd_micros;
+filled from every category when the same category has fewer than
+three. Fewer only when fewer pages exist.
+*/
+        pub related: ::std::vec::Vec<PublicEventSummary>,
+        ///Whether the members resolve under equal rules, as the matcher read them.
+        pub resolution_equal: bool,
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolved_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolves_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///The matcher's note on how the members' rules differ.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub rule_note: ::std::option::Option<::std::string::String>,
+        ///One entry a shown member, in member order.
+        pub series: ::std::vec::Vec<PublicEventSeries>,
+        pub slug: ::std::string::String,
+        ///The UTC day of the snapshot. Every close and volume is of that day or before.
+        pub snapshot_date: ::chrono::naive::NaiveDate,
+        ///The spread at the close of the snapshot's day; null when fewer than two shown members traded that day, or once agreed, disagreed or voided.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub spread: ::std::option::Option<PublicEventSpread>,
+        pub state: PublicEventState,
+    }
+    impl PublicEventPage {
+        pub fn builder() -> builder::PublicEventPage {
+            Default::default()
+        }
+    }
+    ///One daily close.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventPoint {
+        ///The last trade of the UTC day, in millionths of a US dollar a share.
+        pub close_micros: i64,
+        pub date: ::chrono::naive::NaiveDate,
+    }
+    impl PublicEventPoint {
+        pub fn builder() -> builder::PublicEventPoint {
+            Default::default()
+        }
+    }
+    ///One shown member's daily closes since its first trade, oldest first. A day with no trade has no point.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventSeries {
+        pub market_id: ::std::string::String,
+        pub points: ::std::vec::Vec<PublicEventPoint>,
+        pub venue: ::std::string::String,
+    }
+    impl PublicEventSeries {
+        pub fn builder() -> builder::PublicEventSeries {
+            Default::default()
+        }
+    }
+    ///The highest daily close minus the lowest among the shown members that traded on the snapshot's day, before fees.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventSpread {
+        ///The closes are trade prices, before any fee.
+        pub basis: PublicEventSpreadBasis,
+        ///The venue of the highest close.
+        pub hi: ::std::string::String,
+        ///The venue of the lowest close.
+        pub lo: ::std::string::String,
+        ///The spread in millionths of a US dollar a share.
+        pub micros: i64,
+    }
+    impl PublicEventSpread {
+        pub fn builder() -> builder::PublicEventSpread {
+            Default::default()
+        }
+    }
+    ///The closes are trade prices, before any fee.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PublicEventSpreadBasis {
+        BeforeFees,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PublicEventSpreadBasis {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::BeforeFees => f.write_str("before_fees"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PublicEventSpreadBasis {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "before_fees" => Self::BeforeFees,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PublicEventSpreadBasis {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PublicEventSpreadBasis {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    /**From each shown member's current resolution step. voided: every one
+voided. agreed: every one resolved to the same outcome as the event
+names it. disagreed: every one resolved or voided, with two
+different outcomes or a void beside a resolution. resolving: a
+member has a step and the others are not all done. open: no member
+has a step. A reversed step is not final: the venue's next step
+settles it.
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PublicEventState {
+        Open,
+        Resolving,
+        Agreed,
+        Disagreed,
+        Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PublicEventState {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Open => f.write_str("open"),
+                Self::Resolving => f.write_str("resolving"),
+                Self::Agreed => f.write_str("agreed"),
+                Self::Disagreed => f.write_str("disagreed"),
+                Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PublicEventState {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "open" => Self::Open,
+                    "resolving" => Self::Resolving,
+                    "agreed" => Self::Agreed,
+                    "disagreed" => Self::Disagreed,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PublicEventState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PublicEventState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///A member's current resolution step type, or open when its market has no step.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PublicEventStatus {
+        Open,
+        Pending,
+        Proposed,
+        Disputed,
+        Reset,
+        Resolved,
+        Reversed,
+        Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PublicEventStatus {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Open => f.write_str("open"),
+                Self::Pending => f.write_str("pending"),
+                Self::Proposed => f.write_str("proposed"),
+                Self::Disputed => f.write_str("disputed"),
+                Self::Reset => f.write_str("reset"),
+                Self::Resolved => f.write_str("resolved"),
+                Self::Reversed => f.write_str("reversed"),
+                Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PublicEventStatus {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "open" => Self::Open,
+                    "pending" => Self::Pending,
+                    "proposed" => Self::Proposed,
+                    "disputed" => Self::Disputed,
+                    "reset" => Self::Reset,
+                    "resolved" => Self::Resolved,
+                    "reversed" => Self::Reversed,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PublicEventStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PublicEventStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///One resolution step of a member market.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventStep {
+        ///The step's time, UTC.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        /**The same outcome in the event's terms, as the member's outcome
+field gives it: the outcome's name where a venue names it, else
+yes or no. Null for a void, a step that names no outcome, or one
+the event does not place.
+*/
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub event_outcome: ::std::option::Option<::std::string::String>,
+        ///The step's outcome in the venue's words.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub outcome: ::std::option::Option<::std::string::String>,
+        pub seq: i32,
+        ///Transaction hash or API reference for this step, as on GET /v1/resolutions.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub source_ref: ::std::option::Option<::std::string::String>,
+        #[serde(rename = "type")]
+        pub type_: PublicEventStepType,
+    }
+    impl PublicEventStep {
+        pub fn builder() -> builder::PublicEventStep {
+            Default::default()
+        }
+    }
+    ///A resolution step's type, as on GET /v1/resolutions.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum PublicEventStepType {
+        Pending,
+        Proposed,
+        Disputed,
+        Reset,
+        Resolved,
+        Reversed,
+        Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for PublicEventStepType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Pending => f.write_str("pending"),
+                Self::Proposed => f.write_str("proposed"),
+                Self::Disputed => f.write_str("disputed"),
+                Self::Reset => f.write_str("reset"),
+                Self::Resolved => f.write_str("resolved"),
+                Self::Reversed => f.write_str("reversed"),
+                Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PublicEventStepType {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "pending" => Self::Pending,
+                    "proposed" => Self::Proposed,
+                    "disputed" => Self::Disputed,
+                    "reset" => Self::Reset,
+                    "resolved" => Self::Resolved,
+                    "reversed" => Self::Reversed,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PublicEventStepType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PublicEventStepType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///One event of the index, from its newest daily snapshot.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventSummary {
+        pub agreement: PublicEventAgreement,
+        ///The UTC day of this event's snapshot. Every close and volume is of that day or before.
+        pub as_of: ::chrono::naive::NaiveDate,
+        pub category: PublicEventCategory,
+        pub event_id: ::std::string::String,
+        ///The earliest daily close of the shown members; null before any trade.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub first_close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///Whether the shown members' daily closes span two or more UTC days. A page with less is noindex and off the sitemap.
+        pub indexable: bool,
+        ///The newest daily close of the shown members; null before any trade.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub last_close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///When the matched event was first published, UTC.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub matched_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        ///How many members the page shows, two or more.
+        pub member_count: i32,
+        ///The event's question, from a member whose text the data policy lets the pages show; else the first member's venue:market_id.
+        pub question: ::std::string::String,
+        ///Once agreed, disagreed or voided, the day of the latest current step among the members, UTC.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolved_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///The event's planned resolution day, UTC.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolves_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///The page's slug, skewtape.com/events/{slug}. It never changes.
+        pub slug: ::std::string::String,
+        pub state: PublicEventState,
+        ///The shown members, in the matched event's member order.
+        pub venues: ::std::vec::Vec<PublicEventVenue>,
+        ///The shown members' traded notional on the as_of day, in millionths of a US dollar; null when none traded that day.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub volume_24h_usd_micros: ::std::option::Option<i64>,
+    }
+    impl PublicEventSummary {
+        pub fn builder() -> builder::PublicEventSummary {
+            Default::default()
+        }
+    }
+    ///One shown member, as the index shows it.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PublicEventVenue {
+        ///The charted outcome's newest daily close on or before as_of, in millionths of a US dollar a share; null before its first trade.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub close_micros: ::std::option::Option<i64>,
+        ///The day of close_micros.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub close_on: ::std::option::Option<::chrono::naive::NaiveDate>,
+        ///The venue's name as the pages write it.
+        pub name: ::std::string::String,
+        /**The current step's outcome in the event's terms: the outcome's own
+name where a venue names it (a team match reads as the team), else
+yes or no when the event has a Yes and a No (the sides
+charted_outcome follows), in one casing for every member. Null
+when the step names none, is a void, or names an outcome the event
+does not place; never a venue's bare label (see venue_outcome).
+*/
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub outcome: ::std::option::Option<::std::string::String>,
+        pub status: PublicEventStatus,
+        pub venue: ::std::string::String,
+    }
+    impl PublicEventVenue {
+        pub fn builder() -> builder::PublicEventVenue {
             Default::default()
         }
     }
@@ -3184,7 +4346,8 @@ refuses a quote when it is false unless the caller allows it
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct QuoteContextMember {
         /**Why this member's data is withheld: licence_undecided,
-licence_derived_only or geo_policy. Null when blocked is false.
+licence_derived_only, geo_policy or venue_unavailable. Null when
+blocked is false.
 */
         #[serde(deserialize_with = "::std::option::Option::deserialize")]
         pub block_reason_code: ::std::option::Option<::std::string::String>,
@@ -3211,8 +4374,11 @@ carries the whole order) or on each level's fill, rounded each
 (level: Kalshi rounds each trade).
 */
         pub fee_per: QuoteContextMemberFeePer,
-        /**ok: fee is the row in force for the market's fee category at as_of.
-no_row: no row is in force (or the market has no fee category).
+        /**ok: fee is the row in force at as_of for the market's fee
+category, or the venue's * row when there is none (as fees.Select
+and the Fees page's step 2 take it). no_row: no such row is in
+force; a market with no fee category on a venue with no * row,
+such as Polymarket, has none.
 masked: the data policy withholds the fee category, which a fee
 row would give back. blocked: the member is blocked. Only ok
 carries a fee; sk.quote counts no fee for the others and says so.
@@ -3298,8 +4464,11 @@ carries the whole order) or on each level's fill, rounded each
             value.parse()
         }
     }
-    /**ok: fee is the row in force for the market's fee category at as_of.
-no_row: no row is in force (or the market has no fee category).
+    /**ok: fee is the row in force at as_of for the market's fee
+category, or the venue's * row when there is none (as fees.Select
+and the Fees page's step 2 take it). no_row: no such row is in
+force; a market with no fee category on a venue with no * row,
+such as Polymarket, has none.
 masked: the data policy withholds the fee category, which a fee
 row would give back. blocked: the member is blocked. Only ok
 carries a fee; sk.quote counts no fee for the others and says so.
@@ -3465,6 +4634,276 @@ data policy withholds the venue's rules_text for your request.
             value.parse()
         }
     }
+    /**How a matched event's served active members resolved, from the
+steps skewtape stored. A member is final when its current step is
+resolved or voided. agreed: every member is final, none voided, and
+all name the same outcome of the event (each member's outcome read
+through its outcome_map). disagreed: every member is final, none
+voided, and they do not all name the same outcome. not_comparable:
+every member is final, but one's outcome cannot be named as an
+outcome of the event, or a void stands beside a paid outcome (a
+venue can store a 50-50 split as a void, so that is not read as a
+disagreement). partial: some members are final, some not. pending:
+none is final. voided: every member is final and voided.
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum ResolutionLedgerAgreement {
+        Agreed,
+        Disagreed,
+        NotComparable,
+        Partial,
+        Pending,
+        Voided,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for ResolutionLedgerAgreement {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Agreed => f.write_str("agreed"),
+                Self::Disagreed => f.write_str("disagreed"),
+                Self::NotComparable => f.write_str("not_comparable"),
+                Self::Partial => f.write_str("partial"),
+                Self::Pending => f.write_str("pending"),
+                Self::Voided => f.write_str("voided"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ResolutionLedgerAgreement {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "agreed" => Self::Agreed,
+                    "disagreed" => Self::Disagreed,
+                    "not_comparable" => Self::NotComparable,
+                    "partial" => Self::Partial,
+                    "pending" => Self::Pending,
+                    "voided" => Self::Voided,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ResolutionLedgerAgreement {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ResolutionLedgerAgreement {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///`ResolutionLedgerEntry`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct ResolutionLedgerEntry {
+        pub agreement: ResolutionLedgerAgreement,
+        ///Whether a served member's resolution was disputed at least once.
+        pub disputed: bool,
+        ///The matched event.
+        pub event_id: ResolutionLedgerEntryEventId,
+        ///The event's members, in the event's order.
+        pub members: ::std::vec::Vec<ResolutionLedgerMember>,
+        ///As on the matched event (GET /v1/matched_events/{event_id}).
+        pub question_canonical: ::std::string::String,
+        /**As on the matched event: the matcher's reading of the members'
+rules, that every active member resolves the same way. agreement
+is what the stored steps say; an event can read resolution_equal
+true and agreement disagreed.
+*/
+        pub resolution_equal: bool,
+        ///As on the matched event.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolution_source: ::std::option::Option<::std::string::String>,
+        ///The latest resolved_at among the served active members whose current step is final; null when none is.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolved_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        ///As on the matched event.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolves_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        ///Whether a served member's outcome was reversed at least once.
+        pub reversed: bool,
+        ///As on the matched event.
+        pub rule_note: ::std::string::String,
+    }
+    impl ResolutionLedgerEntry {
+        pub fn builder() -> builder::ResolutionLedgerEntry {
+            Default::default()
+        }
+    }
+    ///The matched event.
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ResolutionLedgerEntryEventId(::std::string::String);
+    impl ::std::ops::Deref for ResolutionLedgerEntryEventId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ResolutionLedgerEntryEventId> for ::std::string::String {
+        fn from(value: ResolutionLedgerEntryEventId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::str::FromStr for ResolutionLedgerEntryEventId {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^st_evt_\\d{5,}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^st_evt_\\d{5,}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ResolutionLedgerEntryEventId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for ResolutionLedgerEntryEventId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ResolutionLedgerEntryEventId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ResolutionLedgerList`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct ResolutionLedgerList {
+        pub data: ::std::vec::Vec<ResolutionLedgerEntry>,
+        pub next_cursor: NextCursor,
+    }
+    impl ResolutionLedgerList {
+        pub fn builder() -> builder::ResolutionLedgerList {
+            Default::default()
+        }
+    }
+    ///`ResolutionLedgerMember`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct ResolutionLedgerMember {
+        ///The policy's reason code when blocked, such as venue_unavailable; null otherwise.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub block_reason_code: ::std::option::Option<::std::string::String>,
+        ///Whether the data policy blocks this member's venue for the request (a pending venue, such as Kalshi today). A blocked member carries no step, no outcome and no times, and counts nowhere.
+        pub blocked: bool,
+        ///Whether this member's resolution was disputed at least once.
+        pub disputed: bool,
+        ///That outcome in the event's terms. The outcome's name when any member's market names its outcomes (two teams, say), on every member alike; else yes or no when the event has a Yes and a No (the outcome the member's side_yes_label or side_no_label labels on GET /v1/matched_events). Never a bare 1 or 2. Null when the member is not final, is voided, or the event's terms do not place its outcome.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub event_outcome: ::std::option::Option<::std::string::String>,
+        ///The member's current step, as GET /v1/resolutions names it (pending, proposed, disputed, reset, resolved, reversed or voided); null when skewtape stored none or the member is blocked.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub event_type: ::std::option::Option<::std::string::String>,
+        ///Venue-native market identifier.
+        pub market_id: ::std::string::String,
+        ///The current step's outcome as the venue labels it, as on GET /v1/resolutions; null when it names none.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub outcome: ::std::option::Option<::std::string::String>,
+        ///The current step's resolved_at.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub resolved_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        ///Whether this member's outcome was reversed at least once.
+        pub reversed: bool,
+        ///As on the matched event's member. Only active members count in agreement, disputed, reversed and resolved_at.
+        pub status: ResolutionLedgerMemberStatus,
+        ///Every resolution event skewtape stored for the member's market, in seq order, as GET /v1/resolutions serves it. On GET /v1/resolution_ledger/{event_id} only, and empty for a blocked member; absent on the list.
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub steps: ::std::vec::Vec<Resolution>,
+        ///Venue key of the member market.
+        pub venue: ::std::string::String,
+    }
+    impl ResolutionLedgerMember {
+        pub fn builder() -> builder::ResolutionLedgerMember {
+            Default::default()
+        }
+    }
+    ///As on the matched event's member. Only active members count in agreement, disputed, reversed and resolved_at.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum ResolutionLedgerMemberStatus {
+        Active,
+        Inactive,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for ResolutionLedgerMemberStatus {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Active => f.write_str("active"),
+                Self::Inactive => f.write_str("inactive"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for ResolutionLedgerMemberStatus {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "active" => Self::Active,
+                    "inactive" => Self::Inactive,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ResolutionLedgerMemberStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for ResolutionLedgerMemberStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
     ///`ResolutionList`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct ResolutionList {
@@ -3530,19 +4969,69 @@ data policy withholds the venue's rules_text for your request.
     ///`Venue`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct Venue {
+        /**Whether skewtape serves any of the venue's data: false for a
+pending venue, and for a venue the data policy blocks for every
+request on every surface.
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub available: ::std::option::Option<bool>,
         ///True when the venue is still in beta.
         pub beta: bool,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub coverage: ::std::option::Option<VenueCoverage>,
+        ///The venue's name as skewtape's pages write it.
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub display_name: ::std::option::Option<::std::string::String>,
         ///Notices about this venue's data, such as volume_quality_flagged. Empty when there are none.
         pub flags: ::std::vec::Vec<::std::string::String>,
+        ///Whether the REST API or the bundles serve at least one of the venue's kinds (rights[].history).
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub history_data: ::std::option::Option<bool>,
         ///Venue key, as the venue query parameters take it.
         pub key: ::std::string::String,
+        /**Whether skewtape's public event pages link each of the venue's
+markets to its page on the venue (market_url on
+/v1/public/events). False where skewtape holds no checked
+address form for the venue's pages. A link that spells a
+question is left out where the data policy masks questions.
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub link_out: ::std::option::Option<bool>,
+        ///Whether the live feed serves the venue and carries at least one of its kinds (rights[].live).
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub live_data: ::std::option::Option<bool>,
+        /**What each plan reads of this venue, one entry per plan in the
+order of GET /v1/plans. Built from the rules the API applies, so
+it shows what a key of that plan gets. Every list is empty for a
+venue that is not available.
+*/
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub plans: ::std::vec::Vec<VenuePlan>,
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub redistribution: ::std::option::Option<VenueRedistribution>,
         ///The rights and earliest history of each kind of data.
         pub rights: ::std::vec::Vec<VenueKindRights>,
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub status: ::std::option::Option<VenueStatus>,
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub surfaces: ::std::option::Option<VenueSurfaces>,
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub unavailable: ::std::option::Option<VenueUnavailable>,
     }
     impl Venue {
         pub fn builder() -> builder::Venue {
+            Default::default()
+        }
+    }
+    ///How many venues data lists with each status, and how many planned lists.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenueCounts {
+        pub live: i32,
+        pub pending: i32,
+        pub planned: i32,
+    }
+    impl VenueCounts {
+        pub fn builder() -> builder::VenueCounts {
             Default::default()
         }
     }
@@ -3572,6 +5061,18 @@ data policy withholds the venue's rules_text for your request.
     ///`VenueKindRights`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct VenueKindRights {
+        /**pending_release when skewtape holds this kind's rows back until
+their release (the venue's other kinds are served); null
+otherwise.
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub held: ::std::option::Option<VenueKindRightsHeld>,
+        /**Whether this kind's stored rows are served: on the REST API or in
+the bundles, as the venue's surfaces say. False while the kind is
+held (held).
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub history: ::std::option::Option<bool>,
         ///Earliest time skewtape holds this kind from, or null when unknown.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub history_from: ::std::option::Option<
@@ -3579,6 +5080,13 @@ data policy withholds the venue's rules_text for your request.
         >,
         ///Data kind.
         pub kind: VenueKindRightsKind,
+        /**Whether the live feed carries this kind for the venue as it
+happens. Markets and resolutions reach the feed as skewtape
+stores them; trades only from a venue whose live stream sends
+them.
+*/
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub live: ::std::option::Option<bool>,
         /**What the source's recorded terms allow for this kind: raw,
 derived_only (only derived use, such as matching) or none. With
 derived_only or none the rows are not served. With raw they are
@@ -3589,10 +5097,65 @@ show raw here and be blocked for every request. See
 https://docs.skewtape.com/rights.
 */
         pub rights: VenueKindRightsRights,
+        /**Where skewtape's rows of this kind come from, one entry per kind
+of source, the main one first. Empty when skewtape has none of
+this kind to serve (held, or not read).
+*/
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub sources: ::std::vec::Vec<VenueKindSource>,
     }
     impl VenueKindRights {
         pub fn builder() -> builder::VenueKindRights {
             Default::default()
+        }
+    }
+    /**Why skewtape holds a kind's rows back: pending_release, until their
+release. A named schema so the field that carries it can be null
+(OpenAPI 3.0 reads nullable beside an enum that lists no null as not
+nullable, and so do the SDK generators).
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenueKindRightsHeld {
+        PendingRelease,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenueKindRightsHeld {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::PendingRelease => f.write_str("pending_release"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenueKindRightsHeld {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "pending_release" => Self::PendingRelease,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenueKindRightsHeld {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VenueKindRightsHeld {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
         }
     }
     ///Data kind.
@@ -3705,9 +5268,83 @@ https://docs.skewtape.com/rights.
             value.parse()
         }
     }
+    ///`VenueKindSource`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenueKindSource {
+        ///The credit line a copy of this source's rows must carry, word for word, or null when none is needed.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub attribution: ::std::option::Option<::std::string::String>,
+        ///A short name for display of whom attribution credits, such as Envio for Polymarket's bulk history; null when attribution is null.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub name: ::std::option::Option<::std::string::String>,
+        /**chain: read from the chain the venue settles on. venue_api: the
+venue's own API. bulk_dataset: a dataset read whole, by the file.
+*/
+        pub source: VenueKindSourceSource,
+    }
+    impl VenueKindSource {
+        pub fn builder() -> builder::VenueKindSource {
+            Default::default()
+        }
+    }
+    /**chain: read from the chain the venue settles on. venue_api: the
+venue's own API. bulk_dataset: a dataset read whole, by the file.
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenueKindSourceSource {
+        Chain,
+        VenueApi,
+        BulkDataset,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenueKindSourceSource {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Chain => f.write_str("chain"),
+                Self::VenueApi => f.write_str("venue_api"),
+                Self::BulkDataset => f.write_str("bulk_dataset"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenueKindSourceSource {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "chain" => Self::Chain,
+                    "venue_api" => Self::VenueApi,
+                    "bulk_dataset" => Self::BulkDataset,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenueKindSourceSource {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VenueKindSourceSource {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
     ///`VenueList`
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct VenueList {
+        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        pub counts: ::std::option::Option<VenueCounts>,
         pub data: ::std::vec::Vec<Venue>,
         /**The name of the data policy in force for every request:
 embedded is the one the data rights page describes.
@@ -3723,6 +5360,406 @@ planned.
     }
     impl VenueList {
         pub fn builder() -> builder::VenueList {
+            Default::default()
+        }
+    }
+    ///`VenuePlan`
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenuePlan {
+        /**The bundle lines of GET /v1/plans that carry this venue's rows for
+the plan: the History snapshot purchase, the latest snapshot, the
+monthly deltas, downloads with an API key and delivery to the
+account's bucket.
+*/
+        pub bundles: ::std::vec::Vec<VenuePlanBundlesItem>,
+        /**Which of the venue's candles the plan reads: daily candles alone,
+or every resolution. Null when rest has no candles.
+*/
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub candles: ::std::option::Option<VenuePlanCandles>,
+        ///The live feed topics on which the plan receives this venue's rows.
+        pub feed_topics: ::std::vec::Vec<FeedTopic>,
+        ///Whether the plan's paid MCP data tools read this venue's rows.
+        pub mcp: bool,
+        pub plan: PlanId,
+        ///The REST datasets in which the plan's keys read this venue's rows.
+        pub rest: ::std::vec::Vec<PlanDataset>,
+    }
+    impl VenuePlan {
+        pub fn builder() -> builder::VenuePlan {
+            Default::default()
+        }
+    }
+    ///`VenuePlanBundlesItem`
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenuePlanBundlesItem {
+        SnapshotPurchase,
+        LatestSnapshot,
+        Deltas,
+        KeyDownloads,
+        Delivery,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenuePlanBundlesItem {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::SnapshotPurchase => f.write_str("snapshot_purchase"),
+                Self::LatestSnapshot => f.write_str("latest_snapshot"),
+                Self::Deltas => f.write_str("deltas"),
+                Self::KeyDownloads => f.write_str("key_downloads"),
+                Self::Delivery => f.write_str("delivery"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenuePlanBundlesItem {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "snapshot_purchase" => Self::SnapshotPurchase,
+                    "latest_snapshot" => Self::LatestSnapshot,
+                    "deltas" => Self::Deltas,
+                    "key_downloads" => Self::KeyDownloads,
+                    "delivery" => Self::Delivery,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenuePlanBundlesItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VenuePlanBundlesItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///Which of a venue's candles a plan reads, daily candles alone or every resolution.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenuePlanCandles {
+        Daily,
+        All,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenuePlanCandles {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Daily => f.write_str("daily"),
+                Self::All => f.write_str("all"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenuePlanCandles {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "daily" => Self::Daily,
+                    "all" => Self::All,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenuePlanCandles {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VenuePlanCandles {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    /**The terms under which a customer may pass this venue's data, or data
+derived from it, to its own users. Null when the venue is not
+available.
+*/
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(transparent)]
+    pub struct VenueRedistribution(pub ::std::option::Option<VenueRedistributionInner>);
+    impl ::std::ops::Deref for VenueRedistribution {
+        type Target = ::std::option::Option<VenueRedistributionInner>;
+        fn deref(&self) -> &::std::option::Option<VenueRedistributionInner> {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<VenueRedistribution>
+    for ::std::option::Option<VenueRedistributionInner> {
+        fn from(value: VenueRedistribution) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<::std::option::Option<VenueRedistributionInner>>
+    for VenueRedistribution {
+        fn from(value: ::std::option::Option<VenueRedistributionInner>) -> Self {
+            Self(value)
+        }
+    }
+    /**The terms under which a customer may pass this venue's data, or data
+derived from it, to its own users. Null when the venue is not
+available.
+*/
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenueRedistributionInner {
+        ///The credit line a copy of this venue's data must carry, word for word, or null when none is needed.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub attribution: ::std::option::Option<::std::string::String>,
+        /**per_contract: every plan covers the customer's own use; passing
+data to the customer's own users needs a custom contract, which
+says what may be passed, venue by venue.
+*/
+        pub terms: VenueRedistributionInnerTerms,
+    }
+    impl VenueRedistributionInner {
+        pub fn builder() -> builder::VenueRedistributionInner {
+            Default::default()
+        }
+    }
+    /**per_contract: every plan covers the customer's own use; passing
+data to the customer's own users needs a custom contract, which
+says what may be passed, venue by venue.
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenueRedistributionInnerTerms {
+        PerContract,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenueRedistributionInnerTerms {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::PerContract => f.write_str("per_contract"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenueRedistributionInnerTerms {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "per_contract" => Self::PerContract,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenueRedistributionInnerTerms {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for VenueRedistributionInnerTerms {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    /**live: skewtape serves the venue's data, as its surfaces say.
+pending: skewtape lists the venue and serves none of its data yet.
+A venue it plans to serve and does not ingest yet is in planned.
+*/
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenueStatus {
+        Live,
+        Pending,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenueStatus {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Live => f.write_str("live"),
+                Self::Pending => f.write_str("pending"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenueStatus {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "live" => Self::Live,
+                    "pending" => Self::Pending,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenueStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VenueStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    /**One surface of the venue: the REST API and the paid MCP tools
+(rest), the live feed (live_feed), the History snapshots, the
+monthly deltas and the sample (bundles), and those bundles delivered
+to the account's own bucket (bucket_delivery).
+*/
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenueSurface {
+        ///The data policy's effect for every request.
+        pub effect: VenueSurfaceEffect,
+        ///The fields set to null when effect is mask; empty otherwise.
+        pub mask_fields: ::std::vec::Vec<::std::string::String>,
+        ///The reason code when effect is mask or block; null otherwise.
+        #[serde(deserialize_with = "::std::option::Option::deserialize")]
+        pub reason_code: ::std::option::Option<::std::string::String>,
+        ///Whether the surface serves the venue's rows (effect allow or mask).
+        pub served: bool,
+        ///Whether a country rule changes this for requests from some countries.
+        pub varies_by_country: bool,
+    }
+    impl VenueSurface {
+        pub fn builder() -> builder::VenueSurface {
+            Default::default()
+        }
+    }
+    ///The data policy's effect for every request.
+    #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[non_exhaustive]
+    pub enum VenueSurfaceEffect {
+        Allow,
+        Mask,
+        Block,
+        /// A value this version of the crate does not name, kept as the API sent it.
+        Unrecognized(::std::string::String),
+    }
+    impl ::std::fmt::Display for VenueSurfaceEffect {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match self {
+                Self::Allow => f.write_str("allow"),
+                Self::Mask => f.write_str("mask"),
+                Self::Block => f.write_str("block"),
+                Self::Unrecognized(value) => f.write_str(value),
+            }
+        }
+    }
+    impl ::std::str::FromStr for VenueSurfaceEffect {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            Ok(
+                match value {
+                    "allow" => Self::Allow,
+                    "mask" => Self::Mask,
+                    "block" => Self::Block,
+                    _ => Self::Unrecognized(value.to_string()),
+                },
+            )
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VenueSurfaceEffect {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VenueSurfaceEffect {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///What the data policy does with the venue's data on each surface, for a request with no country rule.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenueSurfaces {
+        pub bucket_delivery: VenueSurface,
+        pub bundles: VenueSurface,
+        pub live_feed: VenueSurface,
+        pub rest: VenueSurface,
+    }
+    impl VenueSurfaces {
+        pub fn builder() -> builder::VenueSurfaces {
+            Default::default()
+        }
+    }
+    ///Why the venue's data is not served. Null when available is true.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(transparent)]
+    pub struct VenueUnavailable(pub ::std::option::Option<VenueUnavailableInner>);
+    impl ::std::ops::Deref for VenueUnavailable {
+        type Target = ::std::option::Option<VenueUnavailableInner>;
+        fn deref(&self) -> &::std::option::Option<VenueUnavailableInner> {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<VenueUnavailable>
+    for ::std::option::Option<VenueUnavailableInner> {
+        fn from(value: VenueUnavailable) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<::std::option::Option<VenueUnavailableInner>>
+    for VenueUnavailable {
+        fn from(value: ::std::option::Option<VenueUnavailableInner>) -> Self {
+            Self(value)
+        }
+    }
+    ///Why the venue's data is not served. Null when available is true.
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VenueUnavailableInner {
+        ///The public sentence for it.
+        pub reason: ::std::string::String,
+        ///The data policy's reason code, as block_reason_code elsewhere.
+        pub reason_code: ::std::string::String,
+    }
+    impl VenueUnavailableInner {
+        pub fn builder() -> builder::VenueUnavailableInner {
             Default::default()
         }
     }
@@ -4043,12 +6080,17 @@ planned.
                 ::std::string::String,
             >,
             slug: ::std::result::Result<::std::string::String, ::std::string::String>,
+            status: ::std::result::Result<
+                ::std::option::Option<super::VenueStatus>,
+                ::std::string::String,
+            >,
         }
         impl ::std::default::Default for AvailabilityVenue {
             fn default() -> Self {
                 Self {
                     display_name: Err("no value supplied for display_name".to_string()),
                     slug: Err("no value supplied for slug".to_string()),
+                    status: Ok(Default::default()),
                 }
             }
         }
@@ -4077,6 +6119,18 @@ planned.
                     });
                 self
             }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VenueStatus>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for status: {e}")
+                    });
+                self
+            }
         }
         impl ::std::convert::TryFrom<AvailabilityVenue> for super::AvailabilityVenue {
             type Error = super::error::ConversionError;
@@ -4086,6 +6140,7 @@ planned.
                 Ok(Self {
                     display_name: value.display_name?,
                     slug: value.slug?,
+                    status: value.status?,
                 })
             }
         }
@@ -4094,6 +6149,7 @@ planned.
                 Self {
                     display_name: Ok(value.display_name),
                     slug: Ok(value.slug),
+                    status: Ok(value.status),
                 }
             }
         }
@@ -5292,6 +7348,10 @@ planned.
                 ::std::string::String,
             >,
             blocked: ::std::result::Result<bool, ::std::string::String>,
+            captured_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
             chain_id: ::std::result::Result<
                 ::std::option::Option<i64>,
                 ::std::string::String,
@@ -5347,6 +7407,7 @@ planned.
                         "no value supplied for block_reason_code".to_string(),
                     ),
                     blocked: Err("no value supplied for blocked".to_string()),
+                    captured_at: Ok(Default::default()),
                     chain_id: Ok(Default::default()),
                     contract_version: Err(
                         "no value supplied for contract_version".to_string(),
@@ -5409,6 +7470,20 @@ planned.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for blocked: {e}")
+                    });
+                self
+            }
+            pub fn captured_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.captured_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for captured_at: {e}")
                     });
                 self
             }
@@ -5652,6 +7727,7 @@ planned.
                     block_number: value.block_number?,
                     block_reason_code: value.block_reason_code?,
                     blocked: value.blocked?,
+                    captured_at: value.captured_at?,
                     chain_id: value.chain_id?,
                     contract_version: value.contract_version?,
                     decimals: value.decimals?,
@@ -5680,6 +7756,7 @@ planned.
                     block_number: Ok(value.block_number),
                     block_reason_code: Ok(value.block_reason_code),
                     blocked: Ok(value.blocked),
+                    captured_at: Ok(value.captured_at),
                     chain_id: Ok(value.chain_id),
                     contract_version: Ok(value.contract_version),
                     decimals: Ok(value.decimals),
@@ -7949,6 +10026,10 @@ planned.
                 ::std::string::String,
             >,
             slug: ::std::result::Result<::std::string::String, ::std::string::String>,
+            status: ::std::result::Result<
+                ::std::option::Option<super::PlannedVenueStatus>,
+                ::std::string::String,
+            >,
         }
         impl ::std::default::Default for PlannedVenue {
             fn default() -> Self {
@@ -7964,6 +10045,7 @@ planned.
                     ),
                     regulator: Err("no value supplied for regulator".to_string()),
                     slug: Err("no value supplied for slug".to_string()),
+                    status: Ok(Default::default()),
                 }
             }
         }
@@ -8056,6 +10138,20 @@ planned.
                     });
                 self
             }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::PlannedVenueStatus>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for status: {e}")
+                    });
+                self
+            }
         }
         impl ::std::convert::TryFrom<PlannedVenue> for super::PlannedVenue {
             type Error = super::error::ConversionError;
@@ -8070,6 +10166,7 @@ planned.
                     public_description: value.public_description?,
                     regulator: value.regulator?,
                     slug: value.slug?,
+                    status: value.status?,
                 })
             }
         }
@@ -8083,6 +10180,1792 @@ planned.
                     public_description: Ok(value.public_description),
                     regulator: Ok(value.regulator),
                     slug: Ok(value.slug),
+                    status: Ok(value.status),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventList {
+            items: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventSummary>,
+                ::std::string::String,
+            >,
+            next_cursor: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            snapshot_date: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            total: ::std::result::Result<i32, ::std::string::String>,
+        }
+        impl ::std::default::Default for PublicEventList {
+            fn default() -> Self {
+                Self {
+                    items: Err("no value supplied for items".to_string()),
+                    next_cursor: Err("no value supplied for next_cursor".to_string()),
+                    snapshot_date: Err(
+                        "no value supplied for snapshot_date".to_string(),
+                    ),
+                    total: Err("no value supplied for total".to_string()),
+                }
+            }
+        }
+        impl PublicEventList {
+            pub fn items<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventSummary>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.items = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for items: {e}")
+                    });
+                self
+            }
+            pub fn next_cursor<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.next_cursor = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for next_cursor: {e}")
+                    });
+                self
+            }
+            pub fn snapshot_date<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.snapshot_date = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for snapshot_date: {e}")
+                    });
+                self
+            }
+            pub fn total<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.total = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for total: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventList> for super::PublicEventList {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventList,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    items: value.items?,
+                    next_cursor: value.next_cursor?,
+                    snapshot_date: value.snapshot_date?,
+                    total: value.total?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventList> for PublicEventList {
+            fn from(value: super::PublicEventList) -> Self {
+                Self {
+                    items: Ok(value.items),
+                    next_cursor: Ok(value.next_cursor),
+                    snapshot_date: Ok(value.snapshot_date),
+                    total: Ok(value.total),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventMember {
+            charted_event_outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            charted_outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            close_micros: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
+            close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            disputed: ::std::result::Result<bool, ::std::string::String>,
+            market_id: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            market_title: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            market_url: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            name: ::std::result::Result<::std::string::String, ::std::string::String>,
+            outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            prev_close_micros: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
+            prev_close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            reset: ::std::result::Result<bool, ::std::string::String>,
+            resolved_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            reversed: ::std::result::Result<bool, ::std::string::String>,
+            status: ::std::result::Result<
+                super::PublicEventStatus,
+                ::std::string::String,
+            >,
+            steps: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventStep>,
+                ::std::string::String,
+            >,
+            venue: ::std::result::Result<::std::string::String, ::std::string::String>,
+            venue_outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            volume_24h_contracts_micros: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
+            volume_24h_usd_micros: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PublicEventMember {
+            fn default() -> Self {
+                Self {
+                    charted_event_outcome: Err(
+                        "no value supplied for charted_event_outcome".to_string(),
+                    ),
+                    charted_outcome: Err(
+                        "no value supplied for charted_outcome".to_string(),
+                    ),
+                    close_micros: Err("no value supplied for close_micros".to_string()),
+                    close_on: Err("no value supplied for close_on".to_string()),
+                    disputed: Err("no value supplied for disputed".to_string()),
+                    market_id: Err("no value supplied for market_id".to_string()),
+                    market_title: Err("no value supplied for market_title".to_string()),
+                    market_url: Err("no value supplied for market_url".to_string()),
+                    name: Err("no value supplied for name".to_string()),
+                    outcome: Err("no value supplied for outcome".to_string()),
+                    prev_close_micros: Err(
+                        "no value supplied for prev_close_micros".to_string(),
+                    ),
+                    prev_close_on: Err(
+                        "no value supplied for prev_close_on".to_string(),
+                    ),
+                    reset: Err("no value supplied for reset".to_string()),
+                    resolved_at: Err("no value supplied for resolved_at".to_string()),
+                    reversed: Err("no value supplied for reversed".to_string()),
+                    status: Err("no value supplied for status".to_string()),
+                    steps: Err("no value supplied for steps".to_string()),
+                    venue: Err("no value supplied for venue".to_string()),
+                    venue_outcome: Err(
+                        "no value supplied for venue_outcome".to_string(),
+                    ),
+                    volume_24h_contracts_micros: Err(
+                        "no value supplied for volume_24h_contracts_micros".to_string(),
+                    ),
+                    volume_24h_usd_micros: Err(
+                        "no value supplied for volume_24h_usd_micros".to_string(),
+                    ),
+                }
+            }
+        }
+        impl PublicEventMember {
+            pub fn charted_event_outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.charted_event_outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for charted_event_outcome: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn charted_outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.charted_outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for charted_outcome: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn close_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.close_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for close_micros: {e}")
+                    });
+                self
+            }
+            pub fn close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for close_on: {e}")
+                    });
+                self
+            }
+            pub fn disputed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.disputed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for disputed: {e}")
+                    });
+                self
+            }
+            pub fn market_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.market_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for market_id: {e}")
+                    });
+                self
+            }
+            pub fn market_title<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.market_title = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for market_title: {e}")
+                    });
+                self
+            }
+            pub fn market_url<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.market_url = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for market_url: {e}")
+                    });
+                self
+            }
+            pub fn name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.name = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for name: {e}")
+                    });
+                self
+            }
+            pub fn outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for outcome: {e}")
+                    });
+                self
+            }
+            pub fn prev_close_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.prev_close_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for prev_close_micros: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn prev_close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.prev_close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for prev_close_on: {e}")
+                    });
+                self
+            }
+            pub fn reset<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reset = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reset: {e}")
+                    });
+                self
+            }
+            pub fn resolved_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolved_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolved_at: {e}")
+                    });
+                self
+            }
+            pub fn reversed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reversed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reversed: {e}")
+                    });
+                self
+            }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventStatus>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for status: {e}")
+                    });
+                self
+            }
+            pub fn steps<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventStep>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.steps = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for steps: {e}")
+                    });
+                self
+            }
+            pub fn venue<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venue = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venue: {e}")
+                    });
+                self
+            }
+            pub fn venue_outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venue_outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venue_outcome: {e}")
+                    });
+                self
+            }
+            pub fn volume_24h_contracts_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.volume_24h_contracts_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for volume_24h_contracts_micros: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn volume_24h_usd_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.volume_24h_usd_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for volume_24h_usd_micros: {e}"
+                        )
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventMember> for super::PublicEventMember {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventMember,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    charted_event_outcome: value.charted_event_outcome?,
+                    charted_outcome: value.charted_outcome?,
+                    close_micros: value.close_micros?,
+                    close_on: value.close_on?,
+                    disputed: value.disputed?,
+                    market_id: value.market_id?,
+                    market_title: value.market_title?,
+                    market_url: value.market_url?,
+                    name: value.name?,
+                    outcome: value.outcome?,
+                    prev_close_micros: value.prev_close_micros?,
+                    prev_close_on: value.prev_close_on?,
+                    reset: value.reset?,
+                    resolved_at: value.resolved_at?,
+                    reversed: value.reversed?,
+                    status: value.status?,
+                    steps: value.steps?,
+                    venue: value.venue?,
+                    venue_outcome: value.venue_outcome?,
+                    volume_24h_contracts_micros: value.volume_24h_contracts_micros?,
+                    volume_24h_usd_micros: value.volume_24h_usd_micros?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventMember> for PublicEventMember {
+            fn from(value: super::PublicEventMember) -> Self {
+                Self {
+                    charted_event_outcome: Ok(value.charted_event_outcome),
+                    charted_outcome: Ok(value.charted_outcome),
+                    close_micros: Ok(value.close_micros),
+                    close_on: Ok(value.close_on),
+                    disputed: Ok(value.disputed),
+                    market_id: Ok(value.market_id),
+                    market_title: Ok(value.market_title),
+                    market_url: Ok(value.market_url),
+                    name: Ok(value.name),
+                    outcome: Ok(value.outcome),
+                    prev_close_micros: Ok(value.prev_close_micros),
+                    prev_close_on: Ok(value.prev_close_on),
+                    reset: Ok(value.reset),
+                    resolved_at: Ok(value.resolved_at),
+                    reversed: Ok(value.reversed),
+                    status: Ok(value.status),
+                    steps: Ok(value.steps),
+                    venue: Ok(value.venue),
+                    venue_outcome: Ok(value.venue_outcome),
+                    volume_24h_contracts_micros: Ok(value.volume_24h_contracts_micros),
+                    volume_24h_usd_micros: Ok(value.volume_24h_usd_micros),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventPage {
+            agreement: ::std::result::Result<
+                super::PublicEventAgreement,
+                ::std::string::String,
+            >,
+            category: ::std::result::Result<
+                super::PublicEventCategory,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            first_close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            indexable: ::std::result::Result<bool, ::std::string::String>,
+            last_close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            matched_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            members: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventMember>,
+                ::std::string::String,
+            >,
+            question: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            related: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventSummary>,
+                ::std::string::String,
+            >,
+            resolution_equal: ::std::result::Result<bool, ::std::string::String>,
+            resolved_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            resolves_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            rule_note: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            series: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventSeries>,
+                ::std::string::String,
+            >,
+            slug: ::std::result::Result<::std::string::String, ::std::string::String>,
+            snapshot_date: ::std::result::Result<
+                ::chrono::naive::NaiveDate,
+                ::std::string::String,
+            >,
+            spread: ::std::result::Result<
+                ::std::option::Option<super::PublicEventSpread>,
+                ::std::string::String,
+            >,
+            state: ::std::result::Result<super::PublicEventState, ::std::string::String>,
+        }
+        impl ::std::default::Default for PublicEventPage {
+            fn default() -> Self {
+                Self {
+                    agreement: Err("no value supplied for agreement".to_string()),
+                    category: Err("no value supplied for category".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    first_close_on: Err(
+                        "no value supplied for first_close_on".to_string(),
+                    ),
+                    indexable: Err("no value supplied for indexable".to_string()),
+                    last_close_on: Err(
+                        "no value supplied for last_close_on".to_string(),
+                    ),
+                    matched_at: Err("no value supplied for matched_at".to_string()),
+                    members: Err("no value supplied for members".to_string()),
+                    question: Err("no value supplied for question".to_string()),
+                    related: Err("no value supplied for related".to_string()),
+                    resolution_equal: Err(
+                        "no value supplied for resolution_equal".to_string(),
+                    ),
+                    resolved_on: Err("no value supplied for resolved_on".to_string()),
+                    resolves_on: Err("no value supplied for resolves_on".to_string()),
+                    rule_note: Err("no value supplied for rule_note".to_string()),
+                    series: Err("no value supplied for series".to_string()),
+                    slug: Err("no value supplied for slug".to_string()),
+                    snapshot_date: Err(
+                        "no value supplied for snapshot_date".to_string(),
+                    ),
+                    spread: Err("no value supplied for spread".to_string()),
+                    state: Err("no value supplied for state".to_string()),
+                }
+            }
+        }
+        impl PublicEventPage {
+            pub fn agreement<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventAgreement>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.agreement = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for agreement: {e}")
+                    });
+                self
+            }
+            pub fn category<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventCategory>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.category = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for category: {e}")
+                    });
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for event_id: {e}")
+                    });
+                self
+            }
+            pub fn first_close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.first_close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for first_close_on: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn indexable<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.indexable = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for indexable: {e}")
+                    });
+                self
+            }
+            pub fn last_close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.last_close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for last_close_on: {e}")
+                    });
+                self
+            }
+            pub fn matched_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.matched_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for matched_at: {e}")
+                    });
+                self
+            }
+            pub fn members<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventMember>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.members = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for members: {e}")
+                    });
+                self
+            }
+            pub fn question<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.question = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for question: {e}")
+                    });
+                self
+            }
+            pub fn related<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventSummary>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.related = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for related: {e}")
+                    });
+                self
+            }
+            pub fn resolution_equal<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolution_equal = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for resolution_equal: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn resolved_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolved_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolved_on: {e}")
+                    });
+                self
+            }
+            pub fn resolves_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolves_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolves_on: {e}")
+                    });
+                self
+            }
+            pub fn rule_note<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.rule_note = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for rule_note: {e}")
+                    });
+                self
+            }
+            pub fn series<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventSeries>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.series = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for series: {e}")
+                    });
+                self
+            }
+            pub fn slug<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.slug = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for slug: {e}")
+                    });
+                self
+            }
+            pub fn snapshot_date<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::naive::NaiveDate>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.snapshot_date = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for snapshot_date: {e}")
+                    });
+                self
+            }
+            pub fn spread<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::PublicEventSpread>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.spread = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for spread: {e}")
+                    });
+                self
+            }
+            pub fn state<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventState>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.state = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for state: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventPage> for super::PublicEventPage {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventPage,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    agreement: value.agreement?,
+                    category: value.category?,
+                    event_id: value.event_id?,
+                    first_close_on: value.first_close_on?,
+                    indexable: value.indexable?,
+                    last_close_on: value.last_close_on?,
+                    matched_at: value.matched_at?,
+                    members: value.members?,
+                    question: value.question?,
+                    related: value.related?,
+                    resolution_equal: value.resolution_equal?,
+                    resolved_on: value.resolved_on?,
+                    resolves_on: value.resolves_on?,
+                    rule_note: value.rule_note?,
+                    series: value.series?,
+                    slug: value.slug?,
+                    snapshot_date: value.snapshot_date?,
+                    spread: value.spread?,
+                    state: value.state?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventPage> for PublicEventPage {
+            fn from(value: super::PublicEventPage) -> Self {
+                Self {
+                    agreement: Ok(value.agreement),
+                    category: Ok(value.category),
+                    event_id: Ok(value.event_id),
+                    first_close_on: Ok(value.first_close_on),
+                    indexable: Ok(value.indexable),
+                    last_close_on: Ok(value.last_close_on),
+                    matched_at: Ok(value.matched_at),
+                    members: Ok(value.members),
+                    question: Ok(value.question),
+                    related: Ok(value.related),
+                    resolution_equal: Ok(value.resolution_equal),
+                    resolved_on: Ok(value.resolved_on),
+                    resolves_on: Ok(value.resolves_on),
+                    rule_note: Ok(value.rule_note),
+                    series: Ok(value.series),
+                    slug: Ok(value.slug),
+                    snapshot_date: Ok(value.snapshot_date),
+                    spread: Ok(value.spread),
+                    state: Ok(value.state),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventPoint {
+            close_micros: ::std::result::Result<i64, ::std::string::String>,
+            date: ::std::result::Result<
+                ::chrono::naive::NaiveDate,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PublicEventPoint {
+            fn default() -> Self {
+                Self {
+                    close_micros: Err("no value supplied for close_micros".to_string()),
+                    date: Err("no value supplied for date".to_string()),
+                }
+            }
+        }
+        impl PublicEventPoint {
+            pub fn close_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i64>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.close_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for close_micros: {e}")
+                    });
+                self
+            }
+            pub fn date<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::naive::NaiveDate>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.date = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for date: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventPoint> for super::PublicEventPoint {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventPoint,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    close_micros: value.close_micros?,
+                    date: value.date?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventPoint> for PublicEventPoint {
+            fn from(value: super::PublicEventPoint) -> Self {
+                Self {
+                    close_micros: Ok(value.close_micros),
+                    date: Ok(value.date),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventSeries {
+            market_id: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            points: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventPoint>,
+                ::std::string::String,
+            >,
+            venue: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for PublicEventSeries {
+            fn default() -> Self {
+                Self {
+                    market_id: Err("no value supplied for market_id".to_string()),
+                    points: Err("no value supplied for points".to_string()),
+                    venue: Err("no value supplied for venue".to_string()),
+                }
+            }
+        }
+        impl PublicEventSeries {
+            pub fn market_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.market_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for market_id: {e}")
+                    });
+                self
+            }
+            pub fn points<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventPoint>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.points = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for points: {e}")
+                    });
+                self
+            }
+            pub fn venue<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venue = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venue: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventSeries> for super::PublicEventSeries {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventSeries,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    market_id: value.market_id?,
+                    points: value.points?,
+                    venue: value.venue?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventSeries> for PublicEventSeries {
+            fn from(value: super::PublicEventSeries) -> Self {
+                Self {
+                    market_id: Ok(value.market_id),
+                    points: Ok(value.points),
+                    venue: Ok(value.venue),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventSpread {
+            basis: ::std::result::Result<
+                super::PublicEventSpreadBasis,
+                ::std::string::String,
+            >,
+            hi: ::std::result::Result<::std::string::String, ::std::string::String>,
+            lo: ::std::result::Result<::std::string::String, ::std::string::String>,
+            micros: ::std::result::Result<i64, ::std::string::String>,
+        }
+        impl ::std::default::Default for PublicEventSpread {
+            fn default() -> Self {
+                Self {
+                    basis: Err("no value supplied for basis".to_string()),
+                    hi: Err("no value supplied for hi".to_string()),
+                    lo: Err("no value supplied for lo".to_string()),
+                    micros: Err("no value supplied for micros".to_string()),
+                }
+            }
+        }
+        impl PublicEventSpread {
+            pub fn basis<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventSpreadBasis>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.basis = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for basis: {e}")
+                    });
+                self
+            }
+            pub fn hi<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.hi = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for hi: {e}"));
+                self
+            }
+            pub fn lo<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.lo = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for lo: {e}"));
+                self
+            }
+            pub fn micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i64>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for micros: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventSpread> for super::PublicEventSpread {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventSpread,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    basis: value.basis?,
+                    hi: value.hi?,
+                    lo: value.lo?,
+                    micros: value.micros?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventSpread> for PublicEventSpread {
+            fn from(value: super::PublicEventSpread) -> Self {
+                Self {
+                    basis: Ok(value.basis),
+                    hi: Ok(value.hi),
+                    lo: Ok(value.lo),
+                    micros: Ok(value.micros),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventStep {
+            at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            event_outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            seq: ::std::result::Result<i32, ::std::string::String>,
+            source_ref: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            type_: ::std::result::Result<
+                super::PublicEventStepType,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PublicEventStep {
+            fn default() -> Self {
+                Self {
+                    at: Err("no value supplied for at".to_string()),
+                    event_outcome: Err(
+                        "no value supplied for event_outcome".to_string(),
+                    ),
+                    outcome: Err("no value supplied for outcome".to_string()),
+                    seq: Err("no value supplied for seq".to_string()),
+                    source_ref: Err("no value supplied for source_ref".to_string()),
+                    type_: Err("no value supplied for type_".to_string()),
+                }
+            }
+        }
+        impl PublicEventStep {
+            pub fn at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.at = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for at: {e}"));
+                self
+            }
+            pub fn event_outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for event_outcome: {e}")
+                    });
+                self
+            }
+            pub fn outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for outcome: {e}")
+                    });
+                self
+            }
+            pub fn seq<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.seq = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for seq: {e}")
+                    });
+                self
+            }
+            pub fn source_ref<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.source_ref = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for source_ref: {e}")
+                    });
+                self
+            }
+            pub fn type_<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventStepType>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.type_ = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for type_: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventStep> for super::PublicEventStep {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventStep,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    at: value.at?,
+                    event_outcome: value.event_outcome?,
+                    outcome: value.outcome?,
+                    seq: value.seq?,
+                    source_ref: value.source_ref?,
+                    type_: value.type_?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventStep> for PublicEventStep {
+            fn from(value: super::PublicEventStep) -> Self {
+                Self {
+                    at: Ok(value.at),
+                    event_outcome: Ok(value.event_outcome),
+                    outcome: Ok(value.outcome),
+                    seq: Ok(value.seq),
+                    source_ref: Ok(value.source_ref),
+                    type_: Ok(value.type_),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventSummary {
+            agreement: ::std::result::Result<
+                super::PublicEventAgreement,
+                ::std::string::String,
+            >,
+            as_of: ::std::result::Result<
+                ::chrono::naive::NaiveDate,
+                ::std::string::String,
+            >,
+            category: ::std::result::Result<
+                super::PublicEventCategory,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            first_close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            indexable: ::std::result::Result<bool, ::std::string::String>,
+            last_close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            matched_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            member_count: ::std::result::Result<i32, ::std::string::String>,
+            question: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            resolved_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            resolves_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            slug: ::std::result::Result<::std::string::String, ::std::string::String>,
+            state: ::std::result::Result<super::PublicEventState, ::std::string::String>,
+            venues: ::std::result::Result<
+                ::std::vec::Vec<super::PublicEventVenue>,
+                ::std::string::String,
+            >,
+            volume_24h_usd_micros: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PublicEventSummary {
+            fn default() -> Self {
+                Self {
+                    agreement: Err("no value supplied for agreement".to_string()),
+                    as_of: Err("no value supplied for as_of".to_string()),
+                    category: Err("no value supplied for category".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    first_close_on: Err(
+                        "no value supplied for first_close_on".to_string(),
+                    ),
+                    indexable: Err("no value supplied for indexable".to_string()),
+                    last_close_on: Err(
+                        "no value supplied for last_close_on".to_string(),
+                    ),
+                    matched_at: Err("no value supplied for matched_at".to_string()),
+                    member_count: Err("no value supplied for member_count".to_string()),
+                    question: Err("no value supplied for question".to_string()),
+                    resolved_on: Err("no value supplied for resolved_on".to_string()),
+                    resolves_on: Err("no value supplied for resolves_on".to_string()),
+                    slug: Err("no value supplied for slug".to_string()),
+                    state: Err("no value supplied for state".to_string()),
+                    venues: Err("no value supplied for venues".to_string()),
+                    volume_24h_usd_micros: Err(
+                        "no value supplied for volume_24h_usd_micros".to_string(),
+                    ),
+                }
+            }
+        }
+        impl PublicEventSummary {
+            pub fn agreement<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventAgreement>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.agreement = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for agreement: {e}")
+                    });
+                self
+            }
+            pub fn as_of<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::naive::NaiveDate>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.as_of = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for as_of: {e}")
+                    });
+                self
+            }
+            pub fn category<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventCategory>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.category = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for category: {e}")
+                    });
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for event_id: {e}")
+                    });
+                self
+            }
+            pub fn first_close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.first_close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for first_close_on: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn indexable<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.indexable = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for indexable: {e}")
+                    });
+                self
+            }
+            pub fn last_close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.last_close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for last_close_on: {e}")
+                    });
+                self
+            }
+            pub fn matched_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.matched_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for matched_at: {e}")
+                    });
+                self
+            }
+            pub fn member_count<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.member_count = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for member_count: {e}")
+                    });
+                self
+            }
+            pub fn question<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.question = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for question: {e}")
+                    });
+                self
+            }
+            pub fn resolved_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolved_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolved_on: {e}")
+                    });
+                self
+            }
+            pub fn resolves_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolves_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolves_on: {e}")
+                    });
+                self
+            }
+            pub fn slug<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.slug = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for slug: {e}")
+                    });
+                self
+            }
+            pub fn state<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventState>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.state = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for state: {e}")
+                    });
+                self
+            }
+            pub fn venues<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PublicEventVenue>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venues = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venues: {e}")
+                    });
+                self
+            }
+            pub fn volume_24h_usd_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.volume_24h_usd_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for volume_24h_usd_micros: {e}"
+                        )
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventSummary> for super::PublicEventSummary {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventSummary,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    agreement: value.agreement?,
+                    as_of: value.as_of?,
+                    category: value.category?,
+                    event_id: value.event_id?,
+                    first_close_on: value.first_close_on?,
+                    indexable: value.indexable?,
+                    last_close_on: value.last_close_on?,
+                    matched_at: value.matched_at?,
+                    member_count: value.member_count?,
+                    question: value.question?,
+                    resolved_on: value.resolved_on?,
+                    resolves_on: value.resolves_on?,
+                    slug: value.slug?,
+                    state: value.state?,
+                    venues: value.venues?,
+                    volume_24h_usd_micros: value.volume_24h_usd_micros?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventSummary> for PublicEventSummary {
+            fn from(value: super::PublicEventSummary) -> Self {
+                Self {
+                    agreement: Ok(value.agreement),
+                    as_of: Ok(value.as_of),
+                    category: Ok(value.category),
+                    event_id: Ok(value.event_id),
+                    first_close_on: Ok(value.first_close_on),
+                    indexable: Ok(value.indexable),
+                    last_close_on: Ok(value.last_close_on),
+                    matched_at: Ok(value.matched_at),
+                    member_count: Ok(value.member_count),
+                    question: Ok(value.question),
+                    resolved_on: Ok(value.resolved_on),
+                    resolves_on: Ok(value.resolves_on),
+                    slug: Ok(value.slug),
+                    state: Ok(value.state),
+                    venues: Ok(value.venues),
+                    volume_24h_usd_micros: Ok(value.volume_24h_usd_micros),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PublicEventVenue {
+            close_micros: ::std::result::Result<
+                ::std::option::Option<i64>,
+                ::std::string::String,
+            >,
+            close_on: ::std::result::Result<
+                ::std::option::Option<::chrono::naive::NaiveDate>,
+                ::std::string::String,
+            >,
+            name: ::std::result::Result<::std::string::String, ::std::string::String>,
+            outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            status: ::std::result::Result<
+                super::PublicEventStatus,
+                ::std::string::String,
+            >,
+            venue: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for PublicEventVenue {
+            fn default() -> Self {
+                Self {
+                    close_micros: Err("no value supplied for close_micros".to_string()),
+                    close_on: Err("no value supplied for close_on".to_string()),
+                    name: Err("no value supplied for name".to_string()),
+                    outcome: Err("no value supplied for outcome".to_string()),
+                    status: Err("no value supplied for status".to_string()),
+                    venue: Err("no value supplied for venue".to_string()),
+                }
+            }
+        }
+        impl PublicEventVenue {
+            pub fn close_micros<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i64>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.close_micros = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for close_micros: {e}")
+                    });
+                self
+            }
+            pub fn close_on<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::naive::NaiveDate>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.close_on = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for close_on: {e}")
+                    });
+                self
+            }
+            pub fn name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.name = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for name: {e}")
+                    });
+                self
+            }
+            pub fn outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for outcome: {e}")
+                    });
+                self
+            }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PublicEventStatus>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for status: {e}")
+                    });
+                self
+            }
+            pub fn venue<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venue = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venue: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PublicEventVenue> for super::PublicEventVenue {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PublicEventVenue,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    close_micros: value.close_micros?,
+                    close_on: value.close_on?,
+                    name: value.name?,
+                    outcome: value.outcome?,
+                    status: value.status?,
+                    venue: value.venue?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PublicEventVenue> for PublicEventVenue {
+            fn from(value: super::PublicEventVenue) -> Self {
+                Self {
+                    close_micros: Ok(value.close_micros),
+                    close_on: Ok(value.close_on),
+                    name: Ok(value.name),
+                    outcome: Ok(value.outcome),
+                    status: Ok(value.status),
+                    venue: Ok(value.venue),
                 }
             }
         }
@@ -8745,6 +12628,568 @@ planned.
             }
         }
         #[derive(Clone, Debug)]
+        pub struct ResolutionLedgerEntry {
+            agreement: ::std::result::Result<
+                super::ResolutionLedgerAgreement,
+                ::std::string::String,
+            >,
+            disputed: ::std::result::Result<bool, ::std::string::String>,
+            event_id: ::std::result::Result<
+                super::ResolutionLedgerEntryEventId,
+                ::std::string::String,
+            >,
+            members: ::std::result::Result<
+                ::std::vec::Vec<super::ResolutionLedgerMember>,
+                ::std::string::String,
+            >,
+            question_canonical: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            resolution_equal: ::std::result::Result<bool, ::std::string::String>,
+            resolution_source: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            resolved_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            resolves_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            reversed: ::std::result::Result<bool, ::std::string::String>,
+            rule_note: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for ResolutionLedgerEntry {
+            fn default() -> Self {
+                Self {
+                    agreement: Err("no value supplied for agreement".to_string()),
+                    disputed: Err("no value supplied for disputed".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    members: Err("no value supplied for members".to_string()),
+                    question_canonical: Err(
+                        "no value supplied for question_canonical".to_string(),
+                    ),
+                    resolution_equal: Err(
+                        "no value supplied for resolution_equal".to_string(),
+                    ),
+                    resolution_source: Err(
+                        "no value supplied for resolution_source".to_string(),
+                    ),
+                    resolved_at: Err("no value supplied for resolved_at".to_string()),
+                    resolves_at: Err("no value supplied for resolves_at".to_string()),
+                    reversed: Err("no value supplied for reversed".to_string()),
+                    rule_note: Err("no value supplied for rule_note".to_string()),
+                }
+            }
+        }
+        impl ResolutionLedgerEntry {
+            pub fn agreement<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::ResolutionLedgerAgreement>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.agreement = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for agreement: {e}")
+                    });
+                self
+            }
+            pub fn disputed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.disputed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for disputed: {e}")
+                    });
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::ResolutionLedgerEntryEventId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for event_id: {e}")
+                    });
+                self
+            }
+            pub fn members<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::vec::Vec<super::ResolutionLedgerMember>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.members = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for members: {e}")
+                    });
+                self
+            }
+            pub fn question_canonical<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.question_canonical = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for question_canonical: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn resolution_equal<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolution_equal = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for resolution_equal: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn resolution_source<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolution_source = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for resolution_source: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn resolved_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolved_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolved_at: {e}")
+                    });
+                self
+            }
+            pub fn resolves_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolves_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolves_at: {e}")
+                    });
+                self
+            }
+            pub fn reversed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reversed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reversed: {e}")
+                    });
+                self
+            }
+            pub fn rule_note<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.rule_note = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for rule_note: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<ResolutionLedgerEntry>
+        for super::ResolutionLedgerEntry {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: ResolutionLedgerEntry,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    agreement: value.agreement?,
+                    disputed: value.disputed?,
+                    event_id: value.event_id?,
+                    members: value.members?,
+                    question_canonical: value.question_canonical?,
+                    resolution_equal: value.resolution_equal?,
+                    resolution_source: value.resolution_source?,
+                    resolved_at: value.resolved_at?,
+                    resolves_at: value.resolves_at?,
+                    reversed: value.reversed?,
+                    rule_note: value.rule_note?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::ResolutionLedgerEntry>
+        for ResolutionLedgerEntry {
+            fn from(value: super::ResolutionLedgerEntry) -> Self {
+                Self {
+                    agreement: Ok(value.agreement),
+                    disputed: Ok(value.disputed),
+                    event_id: Ok(value.event_id),
+                    members: Ok(value.members),
+                    question_canonical: Ok(value.question_canonical),
+                    resolution_equal: Ok(value.resolution_equal),
+                    resolution_source: Ok(value.resolution_source),
+                    resolved_at: Ok(value.resolved_at),
+                    resolves_at: Ok(value.resolves_at),
+                    reversed: Ok(value.reversed),
+                    rule_note: Ok(value.rule_note),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct ResolutionLedgerList {
+            data: ::std::result::Result<
+                ::std::vec::Vec<super::ResolutionLedgerEntry>,
+                ::std::string::String,
+            >,
+            next_cursor: ::std::result::Result<super::NextCursor, ::std::string::String>,
+        }
+        impl ::std::default::Default for ResolutionLedgerList {
+            fn default() -> Self {
+                Self {
+                    data: Err("no value supplied for data".to_string()),
+                    next_cursor: Err("no value supplied for next_cursor".to_string()),
+                }
+            }
+        }
+        impl ResolutionLedgerList {
+            pub fn data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::vec::Vec<super::ResolutionLedgerEntry>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.data = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for data: {e}")
+                    });
+                self
+            }
+            pub fn next_cursor<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::NextCursor>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.next_cursor = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for next_cursor: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<ResolutionLedgerList>
+        for super::ResolutionLedgerList {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: ResolutionLedgerList,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    data: value.data?,
+                    next_cursor: value.next_cursor?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::ResolutionLedgerList> for ResolutionLedgerList {
+            fn from(value: super::ResolutionLedgerList) -> Self {
+                Self {
+                    data: Ok(value.data),
+                    next_cursor: Ok(value.next_cursor),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct ResolutionLedgerMember {
+            block_reason_code: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            blocked: ::std::result::Result<bool, ::std::string::String>,
+            disputed: ::std::result::Result<bool, ::std::string::String>,
+            event_outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            event_type: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            market_id: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+            outcome: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            resolved_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            reversed: ::std::result::Result<bool, ::std::string::String>,
+            status: ::std::result::Result<
+                super::ResolutionLedgerMemberStatus,
+                ::std::string::String,
+            >,
+            steps: ::std::result::Result<
+                ::std::vec::Vec<super::Resolution>,
+                ::std::string::String,
+            >,
+            venue: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for ResolutionLedgerMember {
+            fn default() -> Self {
+                Self {
+                    block_reason_code: Err(
+                        "no value supplied for block_reason_code".to_string(),
+                    ),
+                    blocked: Err("no value supplied for blocked".to_string()),
+                    disputed: Err("no value supplied for disputed".to_string()),
+                    event_outcome: Err(
+                        "no value supplied for event_outcome".to_string(),
+                    ),
+                    event_type: Err("no value supplied for event_type".to_string()),
+                    market_id: Err("no value supplied for market_id".to_string()),
+                    outcome: Err("no value supplied for outcome".to_string()),
+                    resolved_at: Err("no value supplied for resolved_at".to_string()),
+                    reversed: Err("no value supplied for reversed".to_string()),
+                    status: Err("no value supplied for status".to_string()),
+                    steps: Ok(Default::default()),
+                    venue: Err("no value supplied for venue".to_string()),
+                }
+            }
+        }
+        impl ResolutionLedgerMember {
+            pub fn block_reason_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.block_reason_code = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for block_reason_code: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn blocked<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.blocked = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for blocked: {e}")
+                    });
+                self
+            }
+            pub fn disputed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.disputed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for disputed: {e}")
+                    });
+                self
+            }
+            pub fn event_outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for event_outcome: {e}")
+                    });
+                self
+            }
+            pub fn event_type<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_type = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for event_type: {e}")
+                    });
+                self
+            }
+            pub fn market_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.market_id = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for market_id: {e}")
+                    });
+                self
+            }
+            pub fn outcome<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.outcome = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for outcome: {e}")
+                    });
+                self
+            }
+            pub fn resolved_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.resolved_at = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for resolved_at: {e}")
+                    });
+                self
+            }
+            pub fn reversed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reversed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reversed: {e}")
+                    });
+                self
+            }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::ResolutionLedgerMemberStatus>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for status: {e}")
+                    });
+                self
+            }
+            pub fn steps<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::Resolution>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.steps = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for steps: {e}")
+                    });
+                self
+            }
+            pub fn venue<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.venue = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for venue: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<ResolutionLedgerMember>
+        for super::ResolutionLedgerMember {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: ResolutionLedgerMember,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    block_reason_code: value.block_reason_code?,
+                    blocked: value.blocked?,
+                    disputed: value.disputed?,
+                    event_outcome: value.event_outcome?,
+                    event_type: value.event_type?,
+                    market_id: value.market_id?,
+                    outcome: value.outcome?,
+                    resolved_at: value.resolved_at?,
+                    reversed: value.reversed?,
+                    status: value.status?,
+                    steps: value.steps?,
+                    venue: value.venue?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::ResolutionLedgerMember>
+        for ResolutionLedgerMember {
+            fn from(value: super::ResolutionLedgerMember) -> Self {
+                Self {
+                    block_reason_code: Ok(value.block_reason_code),
+                    blocked: Ok(value.blocked),
+                    disputed: Ok(value.disputed),
+                    event_outcome: Ok(value.event_outcome),
+                    event_type: Ok(value.event_type),
+                    market_id: Ok(value.market_id),
+                    outcome: Ok(value.outcome),
+                    resolved_at: Ok(value.resolved_at),
+                    reversed: Ok(value.reversed),
+                    status: Ok(value.status),
+                    steps: Ok(value.steps),
+                    venue: Ok(value.venue),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct ResolutionList {
             data: ::std::result::Result<
                 ::std::vec::Vec<super::Resolution>,
@@ -8807,33 +13252,95 @@ planned.
         }
         #[derive(Clone, Debug)]
         pub struct Venue {
+            available: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
             beta: ::std::result::Result<bool, ::std::string::String>,
             coverage: ::std::result::Result<
                 ::std::option::Option<super::VenueCoverage>,
+                ::std::string::String,
+            >,
+            display_name: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
             flags: ::std::result::Result<
                 ::std::vec::Vec<::std::string::String>,
                 ::std::string::String,
             >,
+            history_data: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
             key: ::std::result::Result<::std::string::String, ::std::string::String>,
+            link_out: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            live_data: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
+            plans: ::std::result::Result<
+                ::std::vec::Vec<super::VenuePlan>,
+                ::std::string::String,
+            >,
+            redistribution: ::std::result::Result<
+                ::std::option::Option<super::VenueRedistribution>,
+                ::std::string::String,
+            >,
             rights: ::std::result::Result<
                 ::std::vec::Vec<super::VenueKindRights>,
+                ::std::string::String,
+            >,
+            status: ::std::result::Result<
+                ::std::option::Option<super::VenueStatus>,
+                ::std::string::String,
+            >,
+            surfaces: ::std::result::Result<
+                ::std::option::Option<super::VenueSurfaces>,
+                ::std::string::String,
+            >,
+            unavailable: ::std::result::Result<
+                ::std::option::Option<super::VenueUnavailable>,
                 ::std::string::String,
             >,
         }
         impl ::std::default::Default for Venue {
             fn default() -> Self {
                 Self {
+                    available: Ok(Default::default()),
                     beta: Err("no value supplied for beta".to_string()),
                     coverage: Ok(Default::default()),
+                    display_name: Ok(Default::default()),
                     flags: Err("no value supplied for flags".to_string()),
+                    history_data: Ok(Default::default()),
                     key: Err("no value supplied for key".to_string()),
+                    link_out: Ok(Default::default()),
+                    live_data: Ok(Default::default()),
+                    plans: Ok(Default::default()),
+                    redistribution: Ok(Default::default()),
                     rights: Err("no value supplied for rights".to_string()),
+                    status: Ok(Default::default()),
+                    surfaces: Ok(Default::default()),
+                    unavailable: Ok(Default::default()),
                 }
             }
         }
         impl Venue {
+            pub fn available<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.available = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for available: {e}")
+                    });
+                self
+            }
             pub fn beta<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<bool>,
@@ -8858,6 +13365,18 @@ planned.
                     });
                 self
             }
+            pub fn display_name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.display_name = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for display_name: {e}")
+                    });
+                self
+            }
             pub fn flags<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
@@ -8867,6 +13386,18 @@ planned.
                     .try_into()
                     .map_err(|e| {
                         format!("error converting supplied value for flags: {e}")
+                    });
+                self
+            }
+            pub fn history_data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.history_data = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for history_data: {e}")
                     });
                 self
             }
@@ -8882,6 +13413,58 @@ planned.
                     });
                 self
             }
+            pub fn link_out<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.link_out = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for link_out: {e}")
+                    });
+                self
+            }
+            pub fn live_data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.live_data = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for live_data: {e}")
+                    });
+                self
+            }
+            pub fn plans<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::VenuePlan>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.plans = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for plans: {e}")
+                    });
+                self
+            }
+            pub fn redistribution<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VenueRedistribution>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.redistribution = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for redistribution: {e}"
+                        )
+                    });
+                self
+            }
             pub fn rights<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<::std::vec::Vec<super::VenueKindRights>>,
@@ -8894,6 +13477,44 @@ planned.
                     });
                 self
             }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VenueStatus>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for status: {e}")
+                    });
+                self
+            }
+            pub fn surfaces<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VenueSurfaces>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.surfaces = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for surfaces: {e}")
+                    });
+                self
+            }
+            pub fn unavailable<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VenueUnavailable>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.unavailable = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for unavailable: {e}")
+                    });
+                self
+            }
         }
         impl ::std::convert::TryFrom<Venue> for super::Venue {
             type Error = super::error::ConversionError;
@@ -8901,22 +13522,116 @@ planned.
                 value: Venue,
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
+                    available: value.available?,
                     beta: value.beta?,
                     coverage: value.coverage?,
+                    display_name: value.display_name?,
                     flags: value.flags?,
+                    history_data: value.history_data?,
                     key: value.key?,
+                    link_out: value.link_out?,
+                    live_data: value.live_data?,
+                    plans: value.plans?,
+                    redistribution: value.redistribution?,
                     rights: value.rights?,
+                    status: value.status?,
+                    surfaces: value.surfaces?,
+                    unavailable: value.unavailable?,
                 })
             }
         }
         impl ::std::convert::From<super::Venue> for Venue {
             fn from(value: super::Venue) -> Self {
                 Self {
+                    available: Ok(value.available),
                     beta: Ok(value.beta),
                     coverage: Ok(value.coverage),
+                    display_name: Ok(value.display_name),
                     flags: Ok(value.flags),
+                    history_data: Ok(value.history_data),
                     key: Ok(value.key),
+                    link_out: Ok(value.link_out),
+                    live_data: Ok(value.live_data),
+                    plans: Ok(value.plans),
+                    redistribution: Ok(value.redistribution),
                     rights: Ok(value.rights),
+                    status: Ok(value.status),
+                    surfaces: Ok(value.surfaces),
+                    unavailable: Ok(value.unavailable),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenueCounts {
+            live: ::std::result::Result<i32, ::std::string::String>,
+            pending: ::std::result::Result<i32, ::std::string::String>,
+            planned: ::std::result::Result<i32, ::std::string::String>,
+        }
+        impl ::std::default::Default for VenueCounts {
+            fn default() -> Self {
+                Self {
+                    live: Err("no value supplied for live".to_string()),
+                    pending: Err("no value supplied for pending".to_string()),
+                    planned: Err("no value supplied for planned".to_string()),
+                }
+            }
+        }
+        impl VenueCounts {
+            pub fn live<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.live = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for live: {e}")
+                    });
+                self
+            }
+            pub fn pending<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.pending = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for pending: {e}")
+                    });
+                self
+            }
+            pub fn planned<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.planned = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for planned: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenueCounts> for super::VenueCounts {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenueCounts,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    live: value.live?,
+                    pending: value.pending?,
+                    planned: value.planned?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenueCounts> for VenueCounts {
+            fn from(value: super::VenueCounts) -> Self {
+                Self {
+                    live: Ok(value.live),
+                    pending: Ok(value.pending),
+                    planned: Ok(value.planned),
                 }
             }
         }
@@ -9038,6 +13753,14 @@ planned.
         }
         #[derive(Clone, Debug)]
         pub struct VenueKindRights {
+            held: ::std::result::Result<
+                ::std::option::Option<super::VenueKindRightsHeld>,
+                ::std::string::String,
+            >,
+            history: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
             history_from: ::std::result::Result<
                 ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
                 ::std::string::String,
@@ -9046,21 +13769,59 @@ planned.
                 super::VenueKindRightsKind,
                 ::std::string::String,
             >,
+            live: ::std::result::Result<
+                ::std::option::Option<bool>,
+                ::std::string::String,
+            >,
             rights: ::std::result::Result<
                 super::VenueKindRightsRights,
+                ::std::string::String,
+            >,
+            sources: ::std::result::Result<
+                ::std::vec::Vec<super::VenueKindSource>,
                 ::std::string::String,
             >,
         }
         impl ::std::default::Default for VenueKindRights {
             fn default() -> Self {
                 Self {
+                    held: Ok(Default::default()),
+                    history: Ok(Default::default()),
                     history_from: Ok(Default::default()),
                     kind: Err("no value supplied for kind".to_string()),
+                    live: Ok(Default::default()),
                     rights: Err("no value supplied for rights".to_string()),
+                    sources: Ok(Default::default()),
                 }
             }
         }
         impl VenueKindRights {
+            pub fn held<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VenueKindRightsHeld>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.held = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for held: {e}")
+                    });
+                self
+            }
+            pub fn history<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.history = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for history: {e}")
+                    });
+                self
+            }
             pub fn history_from<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<
@@ -9087,6 +13848,18 @@ planned.
                     });
                 self
             }
+            pub fn live<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<bool>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.live = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for live: {e}")
+                    });
+                self
+            }
             pub fn rights<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<super::VenueKindRightsRights>,
@@ -9099,6 +13872,18 @@ planned.
                     });
                 self
             }
+            pub fn sources<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::VenueKindSource>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.sources = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for sources: {e}")
+                    });
+                self
+            }
         }
         impl ::std::convert::TryFrom<VenueKindRights> for super::VenueKindRights {
             type Error = super::error::ConversionError;
@@ -9106,23 +13891,118 @@ planned.
                 value: VenueKindRights,
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
+                    held: value.held?,
+                    history: value.history?,
                     history_from: value.history_from?,
                     kind: value.kind?,
+                    live: value.live?,
                     rights: value.rights?,
+                    sources: value.sources?,
                 })
             }
         }
         impl ::std::convert::From<super::VenueKindRights> for VenueKindRights {
             fn from(value: super::VenueKindRights) -> Self {
                 Self {
+                    held: Ok(value.held),
+                    history: Ok(value.history),
                     history_from: Ok(value.history_from),
                     kind: Ok(value.kind),
+                    live: Ok(value.live),
                     rights: Ok(value.rights),
+                    sources: Ok(value.sources),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenueKindSource {
+            attribution: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            name: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            source: ::std::result::Result<
+                super::VenueKindSourceSource,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for VenueKindSource {
+            fn default() -> Self {
+                Self {
+                    attribution: Err("no value supplied for attribution".to_string()),
+                    name: Err("no value supplied for name".to_string()),
+                    source: Err("no value supplied for source".to_string()),
+                }
+            }
+        }
+        impl VenueKindSource {
+            pub fn attribution<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.attribution = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for attribution: {e}")
+                    });
+                self
+            }
+            pub fn name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.name = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for name: {e}")
+                    });
+                self
+            }
+            pub fn source<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueKindSourceSource>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.source = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for source: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenueKindSource> for super::VenueKindSource {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenueKindSource,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    attribution: value.attribution?,
+                    name: value.name?,
+                    source: value.source?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenueKindSource> for VenueKindSource {
+            fn from(value: super::VenueKindSource) -> Self {
+                Self {
+                    attribution: Ok(value.attribution),
+                    name: Ok(value.name),
+                    source: Ok(value.source),
                 }
             }
         }
         #[derive(Clone, Debug)]
         pub struct VenueList {
+            counts: ::std::result::Result<
+                ::std::option::Option<super::VenueCounts>,
+                ::std::string::String,
+            >,
             data: ::std::result::Result<
                 ::std::vec::Vec<super::Venue>,
                 ::std::string::String,
@@ -9139,6 +14019,7 @@ planned.
         impl ::std::default::Default for VenueList {
             fn default() -> Self {
                 Self {
+                    counts: Ok(Default::default()),
                     data: Err("no value supplied for data".to_string()),
                     geoblock_policy: Err(
                         "no value supplied for geoblock_policy".to_string(),
@@ -9148,6 +14029,18 @@ planned.
             }
         }
         impl VenueList {
+            pub fn counts<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VenueCounts>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.counts = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for counts: {e}")
+                    });
+                self
+            }
             pub fn data<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<::std::vec::Vec<super::Venue>>,
@@ -9193,6 +14086,7 @@ planned.
                 value: VenueList,
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
+                    counts: value.counts?,
                     data: value.data?,
                     geoblock_policy: value.geoblock_policy?,
                     planned: value.planned?,
@@ -9202,9 +14096,491 @@ planned.
         impl ::std::convert::From<super::VenueList> for VenueList {
             fn from(value: super::VenueList) -> Self {
                 Self {
+                    counts: Ok(value.counts),
                     data: Ok(value.data),
                     geoblock_policy: Ok(value.geoblock_policy),
                     planned: Ok(value.planned),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenuePlan {
+            bundles: ::std::result::Result<
+                ::std::vec::Vec<super::VenuePlanBundlesItem>,
+                ::std::string::String,
+            >,
+            candles: ::std::result::Result<
+                ::std::option::Option<super::VenuePlanCandles>,
+                ::std::string::String,
+            >,
+            feed_topics: ::std::result::Result<
+                ::std::vec::Vec<super::FeedTopic>,
+                ::std::string::String,
+            >,
+            mcp: ::std::result::Result<bool, ::std::string::String>,
+            plan: ::std::result::Result<super::PlanId, ::std::string::String>,
+            rest: ::std::result::Result<
+                ::std::vec::Vec<super::PlanDataset>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for VenuePlan {
+            fn default() -> Self {
+                Self {
+                    bundles: Err("no value supplied for bundles".to_string()),
+                    candles: Err("no value supplied for candles".to_string()),
+                    feed_topics: Err("no value supplied for feed_topics".to_string()),
+                    mcp: Err("no value supplied for mcp".to_string()),
+                    plan: Err("no value supplied for plan".to_string()),
+                    rest: Err("no value supplied for rest".to_string()),
+                }
+            }
+        }
+        impl VenuePlan {
+            pub fn bundles<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::VenuePlanBundlesItem>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.bundles = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for bundles: {e}")
+                    });
+                self
+            }
+            pub fn candles<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VenuePlanCandles>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.candles = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for candles: {e}")
+                    });
+                self
+            }
+            pub fn feed_topics<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::FeedTopic>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.feed_topics = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for feed_topics: {e}")
+                    });
+                self
+            }
+            pub fn mcp<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.mcp = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for mcp: {e}")
+                    });
+                self
+            }
+            pub fn plan<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PlanId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.plan = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for plan: {e}")
+                    });
+                self
+            }
+            pub fn rest<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::PlanDataset>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.rest = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for rest: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenuePlan> for super::VenuePlan {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenuePlan,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    bundles: value.bundles?,
+                    candles: value.candles?,
+                    feed_topics: value.feed_topics?,
+                    mcp: value.mcp?,
+                    plan: value.plan?,
+                    rest: value.rest?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenuePlan> for VenuePlan {
+            fn from(value: super::VenuePlan) -> Self {
+                Self {
+                    bundles: Ok(value.bundles),
+                    candles: Ok(value.candles),
+                    feed_topics: Ok(value.feed_topics),
+                    mcp: Ok(value.mcp),
+                    plan: Ok(value.plan),
+                    rest: Ok(value.rest),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenueRedistributionInner {
+            attribution: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            terms: ::std::result::Result<
+                super::VenueRedistributionInnerTerms,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for VenueRedistributionInner {
+            fn default() -> Self {
+                Self {
+                    attribution: Err("no value supplied for attribution".to_string()),
+                    terms: Err("no value supplied for terms".to_string()),
+                }
+            }
+        }
+        impl VenueRedistributionInner {
+            pub fn attribution<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.attribution = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for attribution: {e}")
+                    });
+                self
+            }
+            pub fn terms<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueRedistributionInnerTerms>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.terms = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for terms: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenueRedistributionInner>
+        for super::VenueRedistributionInner {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenueRedistributionInner,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    attribution: value.attribution?,
+                    terms: value.terms?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenueRedistributionInner>
+        for VenueRedistributionInner {
+            fn from(value: super::VenueRedistributionInner) -> Self {
+                Self {
+                    attribution: Ok(value.attribution),
+                    terms: Ok(value.terms),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenueSurface {
+            effect: ::std::result::Result<
+                super::VenueSurfaceEffect,
+                ::std::string::String,
+            >,
+            mask_fields: ::std::result::Result<
+                ::std::vec::Vec<::std::string::String>,
+                ::std::string::String,
+            >,
+            reason_code: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            served: ::std::result::Result<bool, ::std::string::String>,
+            varies_by_country: ::std::result::Result<bool, ::std::string::String>,
+        }
+        impl ::std::default::Default for VenueSurface {
+            fn default() -> Self {
+                Self {
+                    effect: Err("no value supplied for effect".to_string()),
+                    mask_fields: Err("no value supplied for mask_fields".to_string()),
+                    reason_code: Err("no value supplied for reason_code".to_string()),
+                    served: Err("no value supplied for served".to_string()),
+                    varies_by_country: Err(
+                        "no value supplied for varies_by_country".to_string(),
+                    ),
+                }
+            }
+        }
+        impl VenueSurface {
+            pub fn effect<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueSurfaceEffect>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.effect = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for effect: {e}")
+                    });
+                self
+            }
+            pub fn mask_fields<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.mask_fields = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for mask_fields: {e}")
+                    });
+                self
+            }
+            pub fn reason_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reason_code = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reason_code: {e}")
+                    });
+                self
+            }
+            pub fn served<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.served = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for served: {e}")
+                    });
+                self
+            }
+            pub fn varies_by_country<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<bool>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.varies_by_country = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for varies_by_country: {e}"
+                        )
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenueSurface> for super::VenueSurface {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenueSurface,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    effect: value.effect?,
+                    mask_fields: value.mask_fields?,
+                    reason_code: value.reason_code?,
+                    served: value.served?,
+                    varies_by_country: value.varies_by_country?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenueSurface> for VenueSurface {
+            fn from(value: super::VenueSurface) -> Self {
+                Self {
+                    effect: Ok(value.effect),
+                    mask_fields: Ok(value.mask_fields),
+                    reason_code: Ok(value.reason_code),
+                    served: Ok(value.served),
+                    varies_by_country: Ok(value.varies_by_country),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenueSurfaces {
+            bucket_delivery: ::std::result::Result<
+                super::VenueSurface,
+                ::std::string::String,
+            >,
+            bundles: ::std::result::Result<super::VenueSurface, ::std::string::String>,
+            live_feed: ::std::result::Result<super::VenueSurface, ::std::string::String>,
+            rest: ::std::result::Result<super::VenueSurface, ::std::string::String>,
+        }
+        impl ::std::default::Default for VenueSurfaces {
+            fn default() -> Self {
+                Self {
+                    bucket_delivery: Err(
+                        "no value supplied for bucket_delivery".to_string(),
+                    ),
+                    bundles: Err("no value supplied for bundles".to_string()),
+                    live_feed: Err("no value supplied for live_feed".to_string()),
+                    rest: Err("no value supplied for rest".to_string()),
+                }
+            }
+        }
+        impl VenueSurfaces {
+            pub fn bucket_delivery<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueSurface>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.bucket_delivery = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!(
+                            "error converting supplied value for bucket_delivery: {e}"
+                        )
+                    });
+                self
+            }
+            pub fn bundles<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueSurface>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.bundles = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for bundles: {e}")
+                    });
+                self
+            }
+            pub fn live_feed<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueSurface>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.live_feed = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for live_feed: {e}")
+                    });
+                self
+            }
+            pub fn rest<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VenueSurface>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.rest = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for rest: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenueSurfaces> for super::VenueSurfaces {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenueSurfaces,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    bucket_delivery: value.bucket_delivery?,
+                    bundles: value.bundles?,
+                    live_feed: value.live_feed?,
+                    rest: value.rest?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenueSurfaces> for VenueSurfaces {
+            fn from(value: super::VenueSurfaces) -> Self {
+                Self {
+                    bucket_delivery: Ok(value.bucket_delivery),
+                    bundles: Ok(value.bundles),
+                    live_feed: Ok(value.live_feed),
+                    rest: Ok(value.rest),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VenueUnavailableInner {
+            reason: ::std::result::Result<::std::string::String, ::std::string::String>,
+            reason_code: ::std::result::Result<
+                ::std::string::String,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for VenueUnavailableInner {
+            fn default() -> Self {
+                Self {
+                    reason: Err("no value supplied for reason".to_string()),
+                    reason_code: Err("no value supplied for reason_code".to_string()),
+                }
+            }
+        }
+        impl VenueUnavailableInner {
+            pub fn reason<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reason = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reason: {e}")
+                    });
+                self
+            }
+            pub fn reason_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.reason_code = value
+                    .try_into()
+                    .map_err(|e| {
+                        format!("error converting supplied value for reason_code: {e}")
+                    });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VenueUnavailableInner>
+        for super::VenueUnavailableInner {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VenueUnavailableInner,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    reason: value.reason?,
+                    reason_code: value.reason_code?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VenueUnavailableInner>
+        for VenueUnavailableInner {
+            fn from(value: super::VenueUnavailableInner) -> Self {
+                Self {
+                    reason: Ok(value.reason),
+                    reason_code: Ok(value.reason_code),
                 }
             }
         }
@@ -9411,6 +14787,29 @@ planned.
         }
     }
     impl<'de> ::serde::Deserialize<'de> for FeeRounding {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for FeedTopic {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for FeedTopic {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -9747,6 +15146,29 @@ planned.
                 })
         }
     }
+    impl ::serde::Serialize for ListPublicEventsSort {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListPublicEventsSort {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     impl ::serde::Serialize for ListResolutionsOrder {
         fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
         where
@@ -9908,6 +15330,29 @@ planned.
                 })
         }
     }
+    impl ::serde::Serialize for PlanDataset {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PlanDataset {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     impl ::serde::Serialize for PlanId {
         fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
         where
@@ -9917,6 +15362,167 @@ planned.
         }
     }
     impl<'de> ::serde::Deserialize<'de> for PlanId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PlannedVenueStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PlannedVenueStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PublicEventAgreement {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PublicEventAgreement {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PublicEventCategory {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PublicEventCategory {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PublicEventSpreadBasis {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PublicEventSpreadBasis {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PublicEventState {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PublicEventState {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PublicEventStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PublicEventStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for PublicEventStepType {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for PublicEventStepType {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -10000,6 +15606,52 @@ planned.
                 })
         }
     }
+    impl ::serde::Serialize for ResolutionLedgerAgreement {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ResolutionLedgerAgreement {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for ResolutionLedgerMemberStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ResolutionLedgerMemberStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     impl ::serde::Serialize for ResolutionSourceKind {
         fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
         where
@@ -10009,6 +15661,29 @@ planned.
         }
     }
     impl<'de> ::serde::Deserialize<'de> for ResolutionSourceKind {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueKindRightsHeld {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueKindRightsHeld {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -10055,6 +15730,144 @@ planned.
         }
     }
     impl<'de> ::serde::Deserialize<'de> for VenueKindRightsRights {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueKindSourceSource {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueKindSourceSource {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenuePlanBundlesItem {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenuePlanBundlesItem {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenuePlanCandles {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenuePlanCandles {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueRedistributionInnerTerms {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueRedistributionInnerTerms {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueStatus {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueStatus {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            let value = <::std::string::String as ::serde::Deserialize>::deserialize(
+                deserializer,
+            )?;
+            value
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    impl ::serde::Serialize for VenueSurfaceEffect {
+        fn serialize<S>(&self, serializer: S) -> ::std::result::Result<S::Ok, S::Error>
+        where
+            S: ::serde::Serializer,
+        {
+            serializer.collect_str(self)
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VenueSurfaceEffect {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -10151,7 +15964,9 @@ impl Client {
 The data policy in force, as the availability page shows it. The
 response lists the live venues and the features the policy decides:
 read_data for the REST API and the MCP data tools, live_data for the
-live feed, download_bundle for the files. It also lists the rules
+live feed, download_bundle for the files, publish_page for the
+public event pages (the same for every country, so only "*" rules
+decide it). It also lists the rules
 that change what a request gets. For a venue and a feature, take the
 rule for the request's country first, then the "*" rule, then the
 default. No API key is needed, and the answer can be cached: it holds
@@ -10319,6 +16134,12 @@ has the whole protocol with examples; this is its summary.
 
 Authentication: the X-API-Key header on the upgrade request, or the
 first message {"op":"auth","key":"st_live_..."} within 10 seconds.
+The dashboard (dashboard.skewtape.com) sends a feed ticket instead,
+{"op":"auth","ticket":"st_ft_..."}: one use, within 30 seconds, never
+in the query string (an upgrade that carries ticket or key there is
+refused, 401), and no cookie is read. A ticket that is unknown, expired or used
+already is answered as a bad key is. Its connection counts with the
+account's keys, and it holds as long as the session it came from.
 
 Topics: markets, resolutions, trades and matched_events on Builder
 and Pro; event_spread on Pro only. A subscribe that names a topic
@@ -10331,7 +16152,7 @@ connection is told the same way and keeps its other topics.
 
 From the client:
 {"op":"subscribe","topics":["markets","trades","event_spread"],
-"venues":["kalshi"],"markets":[{"venue":"polymarket","market_id":"0x..."}],
+"venues":["limitless"],"markets":[{"venue":"polymarket","market_id":"0x..."}],
 "events":["st_evt_00412"],"resume_from":123} replaces the
 subscription. topics is required; venues, markets and events are
 optional filters, ORed. events, matched event ids, narrows
@@ -10614,8 +16435,9 @@ Matched events in event_id order, or by published_at with sort, ties
 broken by event_id; event_id compares byte by byte. order desc
 reverses the sort and its tie-breaker.
 An event with no published_at comes after every event that has one,
-in both orders. Filters: min_confidence, resolution_equal, venue (any
-active member), status. Free and History keep events whose resolves_at
+in both orders. Filters: q (words of the question or of a venue's
+name), min_confidence, resolution_equal, venue (any active member),
+status. Free and History keep events whose resolves_at
 is null or at most 30 days in the past. Plans see status approved
 only.
 Link flags: each event carries links, one per two active members,
@@ -10652,6 +16474,15 @@ not use a match nobody had while the markets traded passes false.
 - `min_confidence`: Minimum overall confidence (inclusive).
 - `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
 Rows with no value for the sort come last in both orders.
+
+- `q`: Words separated by spaces, at most 10, as on GET /v1/public/events:
+an event is listed when each word is part of its question or of the
+name of a venue one of its active members is on, case and accents
+aside (zurich finds Zürich). The question is the one this request
+is served, and a venue the data policy does not ship is not matched
+by its name. Spaces alone search nothing. q filters as the others
+do: the order is the one sort and order give, and next_cursor
+carries q.
 
 - `resolution_equal`: Keep only events whose members all settle the same way (true), or only those that do not (false).
 - `same_comparator`: Link flag filter. true keeps the matched events whose every link has
@@ -10717,6 +16548,7 @@ let response = client.list_matched_events()
     .matched_after_resolution(matched_after_resolution)
     .min_confidence(min_confidence)
     .order(order)
+    .q(q)
     .resolution_equal(resolution_equal)
     .same_comparator(same_comparator)
     .same_day(same_day)
@@ -10779,6 +16611,15 @@ not use a match nobody had while the markets traded passes false.
 - `min_confidence`
 - `order`: asc (the default) or desc, for the sort and its tie-breakers alike.
 Rows with no value for the sort come last in both orders.
+
+- `q`: Words separated by spaces, at most 10, as on GET /v1/public/events:
+an event is listed when each word is part of its question or of the
+name of a venue one of its active members is on, case and accents
+aside (zurich finds Zürich). The question is the one this request
+is served, and a venue the data policy does not ship is not matched
+by its name. Spaces alone search nothing. q filters as the others
+do: the order is the one sort and order give, and next_cursor
+carries q.
 
 - `resolution_equal`
 - `same_comparator`: Link flag filter. true keeps the matched events whose every link has
@@ -10844,6 +16685,7 @@ let response = client.list_pairs()
     .matched_after_resolution(matched_after_resolution)
     .min_confidence(min_confidence)
     .order(order)
+    .q(q)
     .resolution_equal(resolution_equal)
     .same_comparator(same_comparator)
     .same_day(same_day)
@@ -10882,6 +16724,96 @@ let response = client.get_pair()
     pub fn get_pair(&self) -> builder::GetPair<'_> {
         builder::GetPair::new(self)
     }
+    /**The matched events that have a public page
+
+Every matched event with a public page on skewtape.com/events, for
+the website's build and its sitemap. An event has a page when it is
+approved and published and at least two of its active members are
+on venues the data policy lets the pages show (publish_page). The
+list is read from the daily page snapshots, so every figure behind
+it is a daily close, dated as_of, never a live price. Ordered by sort
+(by default the shown members' volume in US dollars on the as_of day,
+highest first, none last), then by event_id; q searches it, and a
+page is read with the cursor or from an offset. No API key is needed,
+the answer is the same for every country, and a shared cache may keep
+it an hour. One address may call the public routes a set number of
+times a minute (120 by default); past that they answer 429 with
+Retry-After and X-RateLimit-Limit.
+
+
+Sends a `GET` request to `/v1/public/events`
+
+Arguments:
+- `agreement`: Only the events with this agreement.
+- `category`: Only the events of this section.
+- `cursor`: Opaque pagination cursor from a previous next_cursor. Bound to the
+operation and its query filters (not limit). Tampered, malformed,
+foreign-route or foreign-query cursors are 400 invalid_request with
+no detail.
+
+- `limit`: Page size. Default 50, at most 2,000, which holds the whole index today.
+- `offset`: How many events of the list to skip, from 0, for a page read by
+its number; not with cursor. Past total, items is empty.
+
+- `q`: Words separated by spaces, at most 10: an event is listed when
+each word is part of its question or of a shown venue's name,
+case and accents aside (zurich finds Zürich). Spaces alone search
+nothing.
+
+- `sort`: volume (the default): the shown members' volume in US dollars on
+the as_of day, highest first, none last. recent: the event's day,
+resolved_on or else as_of, newest first, then volume. venues: the
+shown member count, highest first, then the recent order.
+disagreed: the events whose members disagreed first, then the
+recent order. Ties are broken by event_id.
+
+- `if_none_match`: The ETag of an earlier answer; 304 when the answer has not changed since.
+```ignore
+let response = client.list_public_events()
+    .agreement(agreement)
+    .category(category)
+    .cursor(cursor)
+    .limit(limit)
+    .offset(offset)
+    .q(q)
+    .sort(sort)
+    .if_none_match(if_none_match)
+    .send()
+    .await;
+```*/
+    pub fn list_public_events(&self) -> builder::ListPublicEvents<'_> {
+        builder::ListPublicEvents::new(self)
+    }
+    /**One matched event's public page data
+
+What skewtape.com/events/{slug} shows, from the event's newest daily
+snapshot: the question, each shown member's market, its daily closes
+since its first trade and its volume on the as_of day, the spread at
+the close, and each member's resolution steps. Every price is the
+last trade of a UTC day, dated, never a live price. A member on a
+venue the data policy keeps off the pages (publish_page) is left
+out, and an event left with fewer than two members has no page
+(404), as has an event whose page has no snapshot yet. A slug never changes. An event merged into another answers
+301 with the other's page in Location; a retired event answers 410.
+No API key is needed, the answer is the same for every country, and
+a shared cache may keep it an hour.
+
+
+Sends a `GET` request to `/v1/public/events/{slug}`
+
+Arguments:
+- `slug`
+- `if_none_match`: The ETag of an earlier answer; 304 when the answer has not changed since.
+```ignore
+let response = client.get_public_event()
+    .slug(slug)
+    .if_none_match(if_none_match)
+    .send()
+    .await;
+```*/
+    pub fn get_public_event(&self) -> builder::GetPublicEvent<'_> {
+        builder::GetPublicEvent::new(self)
+    }
     /**Get the context of a quote on one matched event
 
 The one skewtape call in sk.quote: one matched event's
@@ -10905,6 +16837,79 @@ let response = client.get_quote_context()
 ```*/
     pub fn get_quote_context(&self) -> builder::GetQuoteContext<'_> {
         builder::GetQuoteContext::new(self)
+    }
+    /**List the resolution ledger of matched events
+
+How each published matched event resolved on every venue it spans:
+the agreement across the venues, and per member its current outcome
+and whether it was disputed or reversed. One entry per event, newest
+resolved_at first, ties by event_id; an event no member has resolved
+yet comes after the others. Builder and above.
+
+An event is listed when at least two of its active members are
+served to the request: a member whose venue the data policy blocks
+(a pending venue, such as Kalshi today) is listed with blocked true
+and no outcome, and the agreement counts only the served members.
+Filters combine: an event is listed when it passes every filter
+given. GET /v1/resolution_ledger/{event_id} adds every member's
+steps.
+
+
+Sends a `GET` request to `/v1/resolution_ledger`
+
+Arguments:
+- `agreement`: Only events with this agreement.
+- `cursor`: Opaque pagination cursor from a previous next_cursor. Bound to the
+operation and its query filters (not limit). Tampered, malformed,
+foreign-route or foreign-query cursors are 400 invalid_request with
+no detail.
+
+- `disputed`: true lists only events in which a served member's resolution was disputed at least once; false only events in which none was.
+- `limit`: Page size. Default 100, maximum 1,000. It may change from one page
+to the next; the cursor does not depend on it.
+
+- `resolved_after`: Only events whose resolved_at is at or after this UTC time.
+- `resolved_before`: Only events whose resolved_at is before this UTC time.
+- `reversed`: true lists only events in which a served member's outcome was reversed at least once; false only events in which none was.
+- `venue`: Only events with a served member on this venue.
+```ignore
+let response = client.list_resolution_ledger()
+    .agreement(agreement)
+    .cursor(cursor)
+    .disputed(disputed)
+    .limit(limit)
+    .resolved_after(resolved_after)
+    .resolved_before(resolved_before)
+    .reversed(reversed)
+    .venue(venue)
+    .send()
+    .await;
+```*/
+    pub fn list_resolution_ledger(&self) -> builder::ListResolutionLedger<'_> {
+        builder::ListResolutionLedger::new(self)
+    }
+    /**The resolution ledger of one matched event
+
+One matched event's ledger entry with every served member's steps:
+each resolution event skewtape stored for the member's market, in
+seq order, as GET /v1/resolutions serves it (the rules text in force
+at each step where the data policy ships it). An event that is not
+published, or has fewer than two served active members, is 404, as
+is a missing one; the response never says which. A read past its
+time bound is 503 with Retry-After: send it again after those
+seconds. Builder and above.
+
+
+Sends a `GET` request to `/v1/resolution_ledger/{event_id}`
+
+```ignore
+let response = client.get_resolution_ledger_event()
+    .event_id(event_id)
+    .send()
+    .await;
+```*/
+    pub fn get_resolution_ledger_event(&self) -> builder::GetResolutionLedgerEvent<'_> {
+        builder::GetResolutionLedgerEvent::new(self)
     }
     /**List resolution events
 
@@ -10966,12 +16971,23 @@ let response = client.list_resolutions()
     }
     /**List enabled venues
 
-Every venue skewtape serves: its key, whether it is in beta, notices
-about its data (flags), the rights and earliest history of each kind
-of data, and how many of its closed markets have a final resolution.
-Not paged. `planned` lists the venues skewtape plans to serve and does
-not serve yet, with their identity only; each moves to `data` once
-skewtape serves it.
+Every venue skewtape lists, with what a buyer needs to know of it:
+its key and name, whether it is in beta, notices about its data
+(flags), its status (live or pending), whether its data is served
+and on which surfaces, the earliest history and the live coverage of
+each kind of data, what each plan reads of it, the redistribution
+terms, and how many of its closed markets have a final resolution.
+Every value is read from the rules the API applies. A pending venue
+shows its status and one sentence, and nothing else of its data.
+Not paged. `planned` lists the venues skewtape plans to serve and
+does not ingest yet, with their identity only. `counts` gives how
+many venues have each status.
+
+The API key is optional here: the answer holds no market data and is
+the same for every plan. With no key, the call counts against no
+quota, and the answer carries Cache-Control public for five minutes
+and no rate-limit headers. With a key, the key is checked and the
+call counts as any data call, with the answers below.
 
 
 Sends a `GET` request to `/v1/venues`
@@ -12486,6 +18502,7 @@ pub mod builder {
         matched_after_resolution: Result<Option<bool>, String>,
         min_confidence: Result<Option<f64>, String>,
         order: Result<Option<types::ListMatchedEventsOrder>, String>,
+        q: Result<Option<types::ListMatchedEventsQ>, String>,
         resolution_equal: Result<Option<bool>, String>,
         same_comparator: Result<Option<bool>, String>,
         same_day: Result<Option<bool>, String>,
@@ -12510,6 +18527,7 @@ pub mod builder {
                 matched_after_resolution: Ok(None),
                 min_confidence: Ok(None),
                 order: Ok(None),
+                q: Ok(None),
                 resolution_equal: Ok(None),
                 same_comparator: Ok(None),
                 same_day: Ok(None),
@@ -12586,6 +18604,18 @@ pub mod builder {
                 .map(Some)
                 .map_err(|_| {
                     "conversion to `ListMatchedEventsOrder` for order failed".to_string()
+                });
+            self
+        }
+        pub fn q<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListMatchedEventsQ>,
+        {
+            self.q = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListMatchedEventsQ` for q failed".to_string()
                 });
             self
         }
@@ -12763,6 +18793,7 @@ pub mod builder {
                 matched_after_resolution,
                 min_confidence,
                 order,
+                q,
                 resolution_equal,
                 same_comparator,
                 same_day,
@@ -12784,6 +18815,7 @@ pub mod builder {
                 .map_err(Error::InvalidRequest)?;
             let min_confidence = min_confidence.map_err(Error::InvalidRequest)?;
             let order = order.map_err(Error::InvalidRequest)?;
+            let q = q.map_err(Error::InvalidRequest)?;
             let resolution_equal = resolution_equal.map_err(Error::InvalidRequest)?;
             let same_comparator = same_comparator.map_err(Error::InvalidRequest)?;
             let same_day = same_day.map_err(Error::InvalidRequest)?;
@@ -12830,6 +18862,7 @@ pub mod builder {
                     ),
                 )
                 .query(&progenitor_client::QueryParam::new("order", &order))
+                .query(&progenitor_client::QueryParam::new("q", &q))
                 .query(
                     &progenitor_client::QueryParam::new(
                         "resolution_equal",
@@ -13060,6 +19093,7 @@ pub mod builder {
         matched_after_resolution: Result<Option<bool>, String>,
         min_confidence: Result<Option<f64>, String>,
         order: Result<Option<types::ListPairsOrder>, String>,
+        q: Result<Option<types::ListPairsQ>, String>,
         resolution_equal: Result<Option<bool>, String>,
         same_comparator: Result<Option<bool>, String>,
         same_day: Result<Option<bool>, String>,
@@ -13084,6 +19118,7 @@ pub mod builder {
                 matched_after_resolution: Ok(None),
                 min_confidence: Ok(None),
                 order: Ok(None),
+                q: Ok(None),
                 resolution_equal: Ok(None),
                 same_comparator: Ok(None),
                 same_day: Ok(None),
@@ -13161,6 +19196,16 @@ pub mod builder {
                 .map_err(|_| {
                     "conversion to `ListPairsOrder` for order failed".to_string()
                 });
+            self
+        }
+        pub fn q<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListPairsQ>,
+        {
+            self.q = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `ListPairsQ` for q failed".to_string());
             self
         }
         pub fn resolution_equal<V>(mut self, value: V) -> Self
@@ -13333,6 +19378,7 @@ pub mod builder {
                 matched_after_resolution,
                 min_confidence,
                 order,
+                q,
                 resolution_equal,
                 same_comparator,
                 same_day,
@@ -13354,6 +19400,7 @@ pub mod builder {
                 .map_err(Error::InvalidRequest)?;
             let min_confidence = min_confidence.map_err(Error::InvalidRequest)?;
             let order = order.map_err(Error::InvalidRequest)?;
+            let q = q.map_err(Error::InvalidRequest)?;
             let resolution_equal = resolution_equal.map_err(Error::InvalidRequest)?;
             let same_comparator = same_comparator.map_err(Error::InvalidRequest)?;
             let same_day = same_day.map_err(Error::InvalidRequest)?;
@@ -13400,6 +19447,7 @@ pub mod builder {
                     ),
                 )
                 .query(&progenitor_client::QueryParam::new("order", &order))
+                .query(&progenitor_client::QueryParam::new("q", &q))
                 .query(
                     &progenitor_client::QueryParam::new(
                         "resolution_equal",
@@ -13618,6 +19666,333 @@ pub mod builder {
             }
         }
     }
+    /**Builder for [`Client::list_public_events`]
+
+[`Client::list_public_events`]: super::Client::list_public_events*/
+    #[derive(Debug, Clone)]
+    pub struct ListPublicEvents<'a> {
+        client: &'a super::Client,
+        agreement: Result<Option<types::PublicEventAgreement>, String>,
+        category: Result<Option<types::PublicEventCategory>, String>,
+        cursor: Result<Option<::std::string::String>, String>,
+        limit: Result<Option<::std::num::NonZeroU32>, String>,
+        offset: Result<Option<i32>, String>,
+        q: Result<Option<types::ListPublicEventsQ>, String>,
+        sort: Result<Option<types::ListPublicEventsSort>, String>,
+        if_none_match: Result<Option<::std::string::String>, String>,
+    }
+    impl<'a> ListPublicEvents<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                agreement: Ok(None),
+                category: Ok(None),
+                cursor: Ok(None),
+                limit: Ok(None),
+                offset: Ok(None),
+                q: Ok(None),
+                sort: Ok(None),
+                if_none_match: Ok(None),
+            }
+        }
+        pub fn agreement<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PublicEventAgreement>,
+        {
+            self.agreement = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `PublicEventAgreement` for agreement failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn category<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PublicEventCategory>,
+        {
+            self.category = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `PublicEventCategory` for category failed".to_string()
+                });
+            self
+        }
+        pub fn cursor<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.cursor = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: string :: String` for cursor failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn limit<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::num::NonZeroU32>,
+        {
+            self.limit = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: num :: NonZeroU32` for limit failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn offset<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<i32>,
+        {
+            self.offset = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `i32` for offset failed".to_string());
+            self
+        }
+        pub fn q<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListPublicEventsQ>,
+        {
+            self.q = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListPublicEventsQ` for q failed".to_string()
+                });
+            self
+        }
+        pub fn sort<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListPublicEventsSort>,
+        {
+            self.sort = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ListPublicEventsSort` for sort failed".to_string()
+                });
+            self
+        }
+        pub fn if_none_match<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.if_none_match = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: string :: String` for if_none_match failed"
+                        .to_string()
+                });
+            self
+        }
+        ///Sends a `GET` request to `/v1/public/events`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::PublicEventList>, Error<types::ErrorEnvelope>> {
+            let Self {
+                client,
+                agreement,
+                category,
+                cursor,
+                limit,
+                offset,
+                q,
+                sort,
+                if_none_match,
+            } = self;
+            let agreement = agreement.map_err(Error::InvalidRequest)?;
+            let category = category.map_err(Error::InvalidRequest)?;
+            let cursor = cursor.map_err(Error::InvalidRequest)?;
+            let limit = limit.map_err(Error::InvalidRequest)?;
+            let offset = offset.map_err(Error::InvalidRequest)?;
+            let q = q.map_err(Error::InvalidRequest)?;
+            let sort = sort.map_err(Error::InvalidRequest)?;
+            let if_none_match = if_none_match.map_err(Error::InvalidRequest)?;
+            let url = format!("{}/v1/public/events", client.baseurl,);
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map
+                .append(
+                    ::reqwest::header::HeaderName::from_static("api-version"),
+                    ::reqwest::header::HeaderValue::from_static(
+                        super::Client::api_version(),
+                    ),
+                );
+            if let Some(value) = if_none_match {
+                header_map.append("If-None-Match", value.to_string().try_into()?);
+            }
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .query(&progenitor_client::QueryParam::new("agreement", &agreement))
+                .query(&progenitor_client::QueryParam::new("category", &category))
+                .query(&progenitor_client::QueryParam::new("cursor", &cursor))
+                .query(&progenitor_client::QueryParam::new("limit", &limit))
+                .query(&progenitor_client::QueryParam::new("offset", &offset))
+                .query(&progenitor_client::QueryParam::new("q", &q))
+                .query(&progenitor_client::QueryParam::new("sort", &sort))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "list_public_events",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response(response).await,
+                400u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                429u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::get_public_event`]
+
+[`Client::get_public_event`]: super::Client::get_public_event*/
+    #[derive(Debug, Clone)]
+    pub struct GetPublicEvent<'a> {
+        client: &'a super::Client,
+        slug: Result<types::GetPublicEventSlug, String>,
+        if_none_match: Result<Option<::std::string::String>, String>,
+    }
+    impl<'a> GetPublicEvent<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                slug: Err("slug was not initialized".to_string()),
+                if_none_match: Ok(None),
+            }
+        }
+        pub fn slug<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::GetPublicEventSlug>,
+        {
+            self.slug = value
+                .try_into()
+                .map_err(|_| {
+                    "conversion to `GetPublicEventSlug` for slug failed".to_string()
+                });
+            self
+        }
+        pub fn if_none_match<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.if_none_match = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: string :: String` for if_none_match failed"
+                        .to_string()
+                });
+            self
+        }
+        ///Sends a `GET` request to `/v1/public/events/{slug}`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::PublicEventPage>, Error<types::ErrorEnvelope>> {
+            let Self { client, slug, if_none_match } = self;
+            let slug = slug.map_err(Error::InvalidRequest)?;
+            let if_none_match = if_none_match.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v1/public/events/{}", client.baseurl, encode_path(& slug
+                .to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map
+                .append(
+                    ::reqwest::header::HeaderName::from_static("api-version"),
+                    ::reqwest::header::HeaderValue::from_static(
+                        super::Client::api_version(),
+                    ),
+                );
+            if let Some(value) = if_none_match {
+                header_map.append("If-None-Match", value.to_string().try_into()?);
+            }
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "get_public_event",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response(response).await,
+                404u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                410u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                429u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
     /**Builder for [`Client::get_quote_context`]
 
 [`Client::get_quote_context`]: super::Client::get_quote_context*/
@@ -13675,6 +20050,377 @@ pub mod builder {
                 .build()?;
             let info = OperationInfo {
                 operation_id: "get_quote_context",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response(response).await,
+                400u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                401u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                403u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                404u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                429u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::list_resolution_ledger`]
+
+[`Client::list_resolution_ledger`]: super::Client::list_resolution_ledger*/
+    #[derive(Debug, Clone)]
+    pub struct ListResolutionLedger<'a> {
+        client: &'a super::Client,
+        agreement: Result<Option<types::ResolutionLedgerAgreement>, String>,
+        cursor: Result<Option<::std::string::String>, String>,
+        disputed: Result<Option<bool>, String>,
+        limit: Result<Option<::std::num::NonZeroU64>, String>,
+        resolved_after: Result<
+            Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            String,
+        >,
+        resolved_before: Result<
+            Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            String,
+        >,
+        reversed: Result<Option<bool>, String>,
+        venue: Result<Option<::std::string::String>, String>,
+    }
+    impl<'a> ListResolutionLedger<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                agreement: Ok(None),
+                cursor: Ok(None),
+                disputed: Ok(None),
+                limit: Ok(None),
+                resolved_after: Ok(None),
+                resolved_before: Ok(None),
+                reversed: Ok(None),
+                venue: Ok(None),
+            }
+        }
+        pub fn agreement<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ResolutionLedgerAgreement>,
+        {
+            self.agreement = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `ResolutionLedgerAgreement` for agreement failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn cursor<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.cursor = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: string :: String` for cursor failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn disputed<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.disputed = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for disputed failed".to_string());
+            self
+        }
+        pub fn limit<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::num::NonZeroU64>,
+        {
+            self.limit = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: num :: NonZeroU64` for limit failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn resolved_after<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.resolved_after = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for resolved_after failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn resolved_before<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.resolved_before = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for resolved_before failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn reversed<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<bool>,
+        {
+            self.reversed = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `bool` for reversed failed".to_string());
+            self
+        }
+        pub fn venue<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.venue = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: std :: string :: String` for venue failed"
+                        .to_string()
+                });
+            self
+        }
+        ///Sends a `GET` request to `/v1/resolution_ledger`
+        pub async fn send(
+            self,
+        ) -> Result<
+            ResponseValue<types::ResolutionLedgerList>,
+            Error<types::ErrorEnvelope>,
+        > {
+            let Self {
+                client,
+                agreement,
+                cursor,
+                disputed,
+                limit,
+                resolved_after,
+                resolved_before,
+                reversed,
+                venue,
+            } = self;
+            let agreement = agreement.map_err(Error::InvalidRequest)?;
+            let cursor = cursor.map_err(Error::InvalidRequest)?;
+            let disputed = disputed.map_err(Error::InvalidRequest)?;
+            let limit = limit.map_err(Error::InvalidRequest)?;
+            let resolved_after = resolved_after.map_err(Error::InvalidRequest)?;
+            let resolved_before = resolved_before.map_err(Error::InvalidRequest)?;
+            let reversed = reversed.map_err(Error::InvalidRequest)?;
+            let venue = venue.map_err(Error::InvalidRequest)?;
+            let url = format!("{}/v1/resolution_ledger", client.baseurl,);
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map
+                .append(
+                    ::reqwest::header::HeaderName::from_static("api-version"),
+                    ::reqwest::header::HeaderValue::from_static(
+                        super::Client::api_version(),
+                    ),
+                );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .query(&progenitor_client::QueryParam::new("agreement", &agreement))
+                .query(&progenitor_client::QueryParam::new("cursor", &cursor))
+                .query(&progenitor_client::QueryParam::new("disputed", &disputed))
+                .query(&progenitor_client::QueryParam::new("limit", &limit))
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "resolved_after",
+                        &resolved_after,
+                    ),
+                )
+                .query(
+                    &progenitor_client::QueryParam::new(
+                        "resolved_before",
+                        &resolved_before,
+                    ),
+                )
+                .query(&progenitor_client::QueryParam::new("reversed", &reversed))
+                .query(&progenitor_client::QueryParam::new("venue", &venue))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "list_resolution_ledger",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response(response).await,
+                400u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                401u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                403u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                429u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                500u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                503u16 => {
+                    Err(
+                        Error::ErrorResponse(
+                            ResponseValue::from_response(response).await?,
+                        ),
+                    )
+                }
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::get_resolution_ledger_event`]
+
+[`Client::get_resolution_ledger_event`]: super::Client::get_resolution_ledger_event*/
+    #[derive(Debug, Clone)]
+    pub struct GetResolutionLedgerEvent<'a> {
+        client: &'a super::Client,
+        event_id: Result<types::GetResolutionLedgerEventEventId, String>,
+    }
+    impl<'a> GetResolutionLedgerEvent<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                event_id: Err("event_id was not initialized".to_string()),
+            }
+        }
+        pub fn event_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::GetResolutionLedgerEventEventId>,
+        {
+            self.event_id = value
+                .try_into()
+                .map_err(|_| {
+                    "conversion to `GetResolutionLedgerEventEventId` for event_id failed"
+                        .to_string()
+                });
+            self
+        }
+        ///Sends a `GET` request to `/v1/resolution_ledger/{event_id}`
+        pub async fn send(
+            self,
+        ) -> Result<
+            ResponseValue<types::ResolutionLedgerEntry>,
+            Error<types::ErrorEnvelope>,
+        > {
+            let Self { client, event_id } = self;
+            let event_id = event_id.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v1/resolution_ledger/{}", client.baseurl, encode_path(& event_id
+                .to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map
+                .append(
+                    ::reqwest::header::HeaderName::from_static("api-version"),
+                    ::reqwest::header::HeaderValue::from_static(
+                        super::Client::api_version(),
+                    ),
+                );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "get_resolution_ledger_event",
             };
             client.pre(&mut request, &info).await?;
             let result = client.exec(request, &info).await;

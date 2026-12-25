@@ -2,31 +2,216 @@
   "data": [
     {
       "key": "polymarket",
+      "display_name": "Polymarket",
+      "link_out": true,
+      "status": "live",
+      "available": true,
+      "unavailable": null,
       "beta": false,
       "flags": [],
+      "live_data": true,
+      "history_data": true,
       "rights": [
         {
           "kind": "markets",
           "rights": "raw",
-          "history_from": null
+          "history_from": "2020-09-01T00:00:00Z",
+          "history": true,
+          "live": true,
+          "held": null,
+          "sources": [
+            {
+              "source": "chain",
+              "name": null,
+              "attribution": null
+            },
+            {
+              "source": "venue_api",
+              "name": null,
+              "attribution": null
+            }
+          ]
         },
         {
           "kind": "trades",
           "rights": "raw",
-          "history_from": null
+          "history_from": "2020-09-01T00:00:00Z",
+          "history": true,
+          "live": true,
+          "held": null,
+          "sources": [
+            {
+              "source": "chain",
+              "name": null,
+              "attribution": null
+            },
+            {
+              "source": "bulk_dataset",
+              "name": "Envio",
+              "attribution": "Polymarket fills before block 85,948,288 (24 April 2026, 07:43 UTC) and the candles built from them come from \"Polymarket On-Chain, Complete v1 Dataset\" by Envio (https://envio.dev), https://huggingface.co/datasets/moose-code/polymarket-onchain-v1, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). skewtape changed it: its order_filled rows were decoded into skewtape's fills and checked against the Polygon chain on a sample. Envio does not endorse skewtape or this bundle."
+            }
+          ]
         },
         {
           "kind": "resolutions",
           "rights": "raw",
-          "history_from": null
+          "history_from": "2020-09-01T00:00:00Z",
+          "history": true,
+          "live": true,
+          "held": null,
+          "sources": [
+            {
+              "source": "chain",
+              "name": null,
+              "attribution": null
+            }
+          ]
         }
       ],
+      "surfaces": {
+        "rest": {
+          "served": true,
+          "effect": "allow",
+          "mask_fields": [],
+          "reason_code": null,
+          "varies_by_country": false
+        },
+        "live_feed": {
+          "served": true,
+          "effect": "allow",
+          "mask_fields": [],
+          "reason_code": null,
+          "varies_by_country": false
+        },
+        "bundles": {
+          "served": true,
+          "effect": "allow",
+          "mask_fields": [],
+          "reason_code": null,
+          "varies_by_country": false
+        },
+        "bucket_delivery": {
+          "served": true,
+          "effect": "allow",
+          "mask_fields": [],
+          "reason_code": null,
+          "varies_by_country": false
+        }
+      },
+      "plans": [
+        {
+          "plan": "free",
+          "rest": [
+            "markets",
+            "resolutions",
+            "fees",
+            "matched_events",
+            "candles"
+          ],
+          "candles": "daily",
+          "feed_topics": [],
+          "mcp": false,
+          "bundles": []
+        },
+        {
+          "plan": "builder",
+          "rest": [
+            "markets",
+            "resolutions",
+            "fees",
+            "matched_events",
+            "candles",
+            "fills"
+          ],
+          "candles": "all",
+          "feed_topics": [
+            "markets",
+            "resolutions",
+            "trades",
+            "matched_events"
+          ],
+          "mcp": true,
+          "bundles": [
+            "deltas",
+            "key_downloads"
+          ]
+        }
+      ],
+      "redistribution": {
+        "terms": "per_contract",
+        "attribution": "Polymarket fills before block 85,948,288 (24 April 2026, 07:43 UTC) and the candles built from them come from \"Polymarket On-Chain, Complete v1 Dataset\" by Envio (https://envio.dev), https://huggingface.co/datasets/moose-code/polymarket-onchain-v1, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). skewtape changed it: its order_filled rows were decoded into skewtape's fills and checked against the Polygon chain on a sample. Envio does not endorse skewtape or this bundle."
+      },
       "coverage": {
         "closed_markets": 41230,
         "with_final_resolution": 41102,
         "coverage_percent": 99.69,
-        "computed_at": "2026-11-13T06:00:00Z"
+        "computed_at": "2026-12-23T06:00:00Z"
       }
+    },
+    {
+      "key": "kalshi",
+      "display_name": "Kalshi",
+      "link_out": false,
+      "status": "pending",
+      "available": false,
+      "unavailable": {
+        "reason_code": "venue_unavailable",
+        "reason": "Kalshi data is not available at the moment."
+      },
+      "beta": false,
+      "flags": [],
+      "live_data": false,
+      "history_data": false,
+      "rights": [],
+      "surfaces": {
+        "rest": {
+          "served": false,
+          "effect": "block",
+          "mask_fields": [],
+          "reason_code": "venue_unavailable",
+          "varies_by_country": false
+        },
+        "live_feed": {
+          "served": false,
+          "effect": "block",
+          "mask_fields": [],
+          "reason_code": "venue_unavailable",
+          "varies_by_country": false
+        },
+        "bundles": {
+          "served": false,
+          "effect": "block",
+          "mask_fields": [],
+          "reason_code": "venue_unavailable",
+          "varies_by_country": false
+        },
+        "bucket_delivery": {
+          "served": false,
+          "effect": "block",
+          "mask_fields": [],
+          "reason_code": "venue_unavailable",
+          "varies_by_country": false
+        }
+      },
+      "plans": [
+        {
+          "plan": "free",
+          "rest": [],
+          "candles": null,
+          "feed_topics": [],
+          "mcp": false,
+          "bundles": []
+        },
+        {
+          "plan": "builder",
+          "rest": [],
+          "candles": null,
+          "feed_topics": [],
+          "mcp": false,
+          "bundles": []
+        }
+      ],
+      "redistribution": null
     }
   ],
   "planned": [
@@ -37,8 +222,14 @@
       "country_or_chain": "US",
       "regulator": "CFTC",
       "public_description": "Event contracts listed on CME Group.",
-      "homepage_url": "https://www.cmegroup.com/markets/prediction-markets/"
+      "homepage_url": "https://www.cmegroup.com/markets/prediction-markets/",
+      "status": "planned"
     }
   ],
+  "counts": {
+    "live": 7,
+    "pending": 1,
+    "planned": 16
+  },
   "geoblock_policy": "embedded"
 }

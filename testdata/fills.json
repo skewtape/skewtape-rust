@@ -1,9 +1,10 @@
 {
   "data": [
     {
-      "block_number": 87998415,
+      "block_number": 90861615,
       "block_reason_code": null,
       "blocked": false,
+      "captured_at": "2026-12-22T07:04:09.518Z",
       "chain_id": 137,
       "contract_version": "v2",
       "decimals": 6,
@@ -15,12 +16,12 @@
       "match_model": "clob",
       "notional_raw": 14500000,
       "price": 0.58,
-      "schema_version": "1.2.0",
+      "schema_version": "1.18.0",
       "side": "buy",
       "size_raw": 25000000,
       "taker": "0x7a2c9e4b1d6f3a8c5e0b2d7f9a4c6e1b3d8f5a20",
       "token_id": "48331043336612883890938759509493159234755048973500640148014422747788308965732",
-      "ts": "2026-11-02T14:03:27Z",
+      "ts": "2026-12-22T07:03:27Z",
       "tx_hash": "0x5c1e7a9d3f2b8e4c6a0d1f7b9e3c5a2d8f4b6e0c9a1d3f5b7e2c4a6d8f0b1e3c",
       "venue": "polymarket"
     }

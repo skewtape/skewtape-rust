@@ -51,7 +51,7 @@ let sk = &sk;
 let mut markets = skewtape::List::new(|cursor: Option<String>, size| async move {
     let page = sk
         .send(|api| {
-            let call = api.list_markets().venue("kalshi").limit(size);
+            let call = api.list_markets().venue("polymarket").limit(size);
             match &cursor {
                 Some(c) => call.cursor(c.as_str()),
                 None => call,
@@ -77,7 +77,7 @@ while let Some(market) = markets.next().await {
 ```rust
 let mut st = sk.stream(skewtape::StreamOptions {
     topics: vec!["trades".into()],
-    venues: vec!["kalshi".into()],
+    venues: vec!["limitless".into()],
     ..Default::default()
 })?;
 while let Some(msg) = st.next().await {

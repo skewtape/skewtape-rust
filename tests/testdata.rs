@@ -24,6 +24,8 @@ const FILES: &[&str] = &[
     "fills.json",
     "candles.json",
     "resolutions.json",
+    "resolution_ledger.json",
+    "resolution_ledger_event.json",
     "fees.json",
     "quote_context.json",
     "error_forbidden_plan.json",
@@ -111,6 +113,17 @@ shared!(candles, "candles.json", |api| api
 shared!(resolutions, "resolutions.json", |api| api
     .list_resolutions()
     .send());
+shared!(resolution_ledger, "resolution_ledger.json", |api| api
+    .list_resolution_ledger()
+    .send());
+shared!(
+    resolution_ledger_event,
+    "resolution_ledger_event.json",
+    |api| api
+        .get_resolution_ledger_event()
+        .event_id("st_evt_00412")
+        .send()
+);
 shared!(fees, "fees.json", |api| api.list_fees().send());
 shared!(quote_context, "quote_context.json", |api| api
     .get_quote_context()

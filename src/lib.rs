@@ -233,7 +233,7 @@ impl Client {
     ///
     /// ```no_run
     /// # async fn run(sk: &skewtape::Client) -> Result<(), skewtape::Error<skewtape::types::ErrorEnvelope>> {
-    /// let market = sk.send(|api| api.get_market().venue("kalshi").market_id("KXFED-26DEC").send()).await?;
+    /// let market = sk.send(|api| api.get_market().venue("polymarket").market_id("0x948f2e3e30e3470f05be192972b6e88c63bd89a9c53d3c9ef25a69b6a1458a29").send()).await?;
     /// # Ok(())
     /// # }
     /// ```
